@@ -33,7 +33,7 @@
     if (!a || !isStr(a.id, 40) || !isStr(a.name, 80) || !isStr(a.desc, 240) || !isStr(a.group, 30)) return null;
     var first = action(a, "Open"); if (!first) return null;
     var out = { id: a.id, name: a.name, desc: a.desc, group: a.group, actions: [first] };
-    (Array.isArray(a.actions) ? a.actions.slice(0, 5) : []).forEach(function (x) { var c = action(x, "Open"); if (c) out.actions.push(c); });
+    (Array.isArray(a.actions) ? a.actions.slice(0, 5) : []).forEach(function (x) { var c = action(x, "Open"); if (c && !c.off) out.actions.push(c); });
     ["mark", "keys", "note", "hue", "version", "updated", "notes"].forEach(function (k) { if (isStr(a[k], 300)) out[k] = a[k]; });
     if (isStr(a.img, 200000) && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(a.img)) out.img = a.img;
     if (isStr(a.icon, 2000) && /^[<>\w\s="'.,\-\/]*$/.test(a.icon) && !/script|href|style|\son\w+=/i.test(a.icon)) out.icon = a.icon;
