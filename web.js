@@ -1,0 +1,180 @@
+// The web version of the suite. It gives the screen (suite/renderer.js) the same services
+// the desktop launcher gives it, using only what a browser allows.
+(function () {
+  var LIST = "suite/suite.json";
+  var INLINE = window.SUITE_DATA || null;      // single-page version: the list is inside the page
+  var APPS = [], GROUPS = [], NEWS = null;
+  var listeners = [];
+  function load(key, fallback) { try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; } }
+  function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+  var seen = load("cms-seen", { acked: {}, current: {}, known: null, news: "", notified: {} });
+  var settings = load("cms-settings", { notify: false });
+  var isStr = function (v, max) { return typeof v === "string" && v.length > 0 && v.length <= max; };
+  var SCHEME = /^(?!https?:|file:|javascript:|data:|blob:|vbscript:)[a-z][a-z0-9+.\-]{2,30}:\/\/[\w\-.\/?=&%]*$/i;
+
+  function action(a, label) {
+    if (!a || typeof a !== "object") return null;
+    var o = { label: isStr(a.label, 24) ? a.label : label, kind: a.kind, off: "" };
+    if (a.kind === "web") { if (!/^https?:\/\//i.test(a.url || "")) return null; o.url = a.url; o.tab = a.open === "tab"; o.size = Array.isArray(a.size) ? a.size : null; }
+    else if (a.kind === "link") { if (!/^https:\/\//i.test(a.url || "")) return null; o.url = a.url; }
+    else if (a.kind === "copy") { if (!isStr(a.text, 5000)) return null; o.text = a.text; if (!isStr(a.label, 24)) o.label = "Copy"; }
+    else if (a.kind === "extension") { o.label = "How to open"; }
+    else if (a.kind === "app" || a.kind === "macapp") {
+      o.kind = "app";
+      var mac = /Mac/i.test(navigator.platform || navigator.userAgent);
+      if (isStr(a.scheme, 80) && SCHEME.test(a.scheme) && (a.macApp ? mac || a.winApp : true)) o.scheme = a.scheme;
+      else o.off = "Opens from your computer";
+    }
+    else if (a.kind === "path") { o.off = "Desktop launcher only"; }
+    else return null;
+    return o;
+  }
+  function clean(a) {
+    if (!a || !isStr(a.id, 40) || !isStr(a.name, 80) || !isStr(a.desc, 240) || !isStr(a.group, 30)) return null;
+    var first = action(a, "Open"); if (!first) return null;
+    var out = { id: a.id, name: a.name, desc: a.desc, group: a.group, actions: [first] };
+    (Array.isArray(a.actions) ? a.actions.slice(0, 5) : []).forEach(function (x) { var c = action(x, "Open"); if (c) out.actions.push(c); });
+    ["mark", "keys", "note", "hue", "version", "updated", "notes"].forEach(function (k) { if (isStr(a[k], 300)) out[k] = a[k]; });
+    if (isStr(a.img, 200000) && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(a.img)) out.img = a.img;
+    if (isStr(a.icon, 2000) && /^[<>\w\s="'.,\-\/]*$/.test(a.icon) && !/script|href|style|\son\w+=/i.test(a.icon)) out.icon = a.icon;
+    if (Array.isArray(a.how)) out.how = a.how.filter(function (s) { return isStr(s, 400); }).slice(0, 8);
+    if (isStr(a.download, 2000) && /^https:\/\//i.test(a.download)) out.download = a.download;
+    if (a.watch === true && first.kind === "web") out.watch = true;
+    return out;
+  }
+  function badge(a) {
+    var ack = seen.acked[a.id], tag = seen.current[a.id] || "", type = "";
+    if (Array.isArray(seen.known) && seen.known.indexOf(a.id) === -1) type = "new";
+    else if (ack && ((a.updated && ack.u !== a.updated) || (tag && ack.e && ack.e !== tag))) type = a.actions[0].kind === "web" ? "updated" : "update";
+    return type ? { type: type, version: a.version || "", notes: a.notes || "", hasDownload: !!a.download, key: type + "|" + (a.updated || "") + "|" + tag } : null;
+  }
+  function decorated() {
+    return APPS.map(function (a) {
+      var o = { id: a.id, name: a.name, desc: a.desc, group: a.group };
+      ["mark", "keys", "note", "hue", "img", "icon", "how", "version"].forEach(function (k) { if (a[k] !== undefined) o[k] = a[k]; });
+      o.actions = a.actions.map(function (x) {
+        var v = { label: x.label, kind: x.kind, off: x.off };
+        if (INLINE && !x.off && (x.kind === "web" || x.kind === "link")) v.href = x.url;   // plain links work everywhere
+        return v;
+      });
+      var b = badge(a); if (b) o.badge = b;
+      return o;
+    });
+  }
+  function settle() {
+    if (!Array.isArray(seen.known)) seen.known = APPS.map(function (a) { return a.id; });
+    APPS.forEach(function (a) {
+      if (seen.known.indexOf(a.id) === -1) return;
+      var tag = seen.current[a.id] || "", ack = seen.acked[a.id];
+      if (!ack) seen.acked[a.id] = { u: a.updated || "", e: tag }; else if (!ack.e && tag) ack.e = tag;
+    });
+    save("cms-seen", seen);
+  }
+  function ack(id) {
+    var a = APPS.filter(function (x) { return x.id === id; })[0]; if (!a) return;
+    seen.acked[id] = { u: a.updated || "", e: seen.current[id] || "" };
+    if (Array.isArray(seen.known) && seen.known.indexOf(id) === -1) seen.known.push(id);
+    save("cms-seen", seen); paint();
+  }
+  function paint() {
+    var n = APPS.filter(badge).length;
+    try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) {}
+  }
+  function notifyNew() {
+    var words = { "new": "New tool", "updated": "Updated", "update": "Update available" };
+    APPS.forEach(function (a) {
+      var b = badge(a); if (!b || seen.notified[a.id] === b.key) return;
+      seen.notified[a.id] = b.key;
+      if (settings.notify && window.Notification && Notification.permission === "granted") {
+        try { new Notification(words[b.type] + ": " + a.name, { body: b.notes || (b.type === "new" ? a.desc : "Open the suite to see what changed."), icon: "icon-192.png" }); } catch (e) {}
+      }
+    });
+    save("cms-seen", seen);
+  }
+  // Tools on sites that allow it can be checked for changes automatically.
+  function checkTags() {
+    return Promise.all(APPS.filter(function (a) { return a.watch; }).map(function (a) {
+      return fetch(a.actions[0].url, { method: "HEAD", cache: "no-store", mode: "cors" }).then(function (r) {
+        var tag = r.ok ? (r.headers.get("etag") || r.headers.get("last-modified") || "") : "";
+        if (tag) seen.current[a.id] = tag.replace(/^W\//, "").slice(0, 200);
+      }).catch(function () {});
+    }));
+  }
+  function state() {
+    return { apps: decorated(), groups: GROUPS, platform: "web", version: "web", news: NEWS && seen.news !== NEWS.id ? NEWS : null, update: null, settings: settings, caps: !INLINE && window.Notification ? ["notify"] : [], hideSettings: !!INLINE };
+  }
+  var checking = null;
+  function refresh() {
+    if (checking) return checking;
+    checking = (INLINE ? Promise.resolve(INLINE) : fetch(LIST + "?" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })).then(function (d) {
+      if (!d || !Array.isArray(d.apps)) return null;
+      var apps = d.apps.map(clean).filter(Boolean); if (!apps.length) return null;
+      APPS = apps;
+      GROUPS = Array.isArray(d.groups) ? d.groups.filter(function (g) { return g && isStr(g.id, 30) && isStr(g.label, 40); }) : [];
+      NEWS = d.news && isStr(d.news.id, 40) && isStr(d.news.text, 400) ? { id: d.news.id, text: d.news.text } : null;
+      if (!INLINE) save("cms-list", d);
+      return (INLINE ? Promise.resolve() : checkTags()).then(function () { settle(); notifyNew(); paint(); return state(); });
+    }).catch(function () { return null; }).then(function (s) { checking = null; return s; });
+    return checking;
+  }
+  function run(id, n) {
+    var a = APPS.filter(function (x) { return x.id === id; })[0], x = a && a.actions[n || 0];
+    if (!x || x.off) return Promise.resolve({ ok: false, message: "That cannot be opened from the web version." });
+    if (x.kind === "web") {
+      var feat = x.tab ? "" : "popup,width=" + (x.size ? x.size[0] : 1280) + ",height=" + (x.size ? x.size[1] : 860);
+      var w = window.open(x.url, "_blank", feat + (feat ? "," : "") + "noopener");
+      return Promise.resolve({ ok: true });
+    }
+    if (x.kind === "link") { window.open(x.url, "_blank", "noopener"); return Promise.resolve({ ok: true }); }
+    if (x.kind === "copy") { return navigator.clipboard.writeText(x.text).then(function () { return { ok: true, message: "Copied." }; }, function () { return { ok: false, message: "Could not copy." }; }); }
+    if (x.kind === "extension") return Promise.resolve({ ok: true, message: "Click the " + a.name + " icon in Chrome's toolbar. If it is not there, see How to open on the card." });
+    if (x.kind === "app" && x.scheme) { window.location.href = x.scheme; return Promise.resolve({ ok: true, message: "If nothing opened, " + a.name + " is not installed on this computer yet." }); }
+    return Promise.resolve({ ok: false, message: "That cannot be opened from the web version." });
+  }
+
+  // start from the last saved list so the screen is never empty
+  var cached = INLINE || load("cms-list", null);
+  if (cached && Array.isArray(cached.apps)) {
+    APPS = cached.apps.map(clean).filter(Boolean);
+    GROUPS = Array.isArray(cached.groups) ? cached.groups : [];
+    NEWS = cached.news && cached.news.id ? cached.news : null;
+  }
+
+  window.suite = {
+    api: 3,
+    state: function () { return APPS.length ? Promise.resolve(state()) : refresh().then(function (s) { return s || state(); }); },
+    refresh: refresh,
+    run: run,
+    ack: function (id) { ack(id); return Promise.resolve(decorated()); },
+    ackNews: function () { if (NEWS) { seen.news = NEWS.id; save("cms-seen", seen); } return Promise.resolve(); },
+    download: function (id) {
+      var a = APPS.filter(function (x) { return x.id === id; })[0];
+      if (a && a.download) { window.open(a.download, "_blank", "noopener"); ack(id); }
+      return Promise.resolve(decorated());
+    },
+    getUpdate: function () { return Promise.resolve(); },
+    setSetting: function (key, value) {
+      if (key === "notify" && typeof value === "boolean") {
+        settings.notify = value; save("cms-settings", settings);
+        if (value && window.Notification && Notification.permission === "default") Notification.requestPermission();
+      }
+      return Promise.resolve(settings);
+    },
+    openLink: function (url) { if (/^https:\/\//i.test(url)) window.open(url, "_blank", "noopener"); return Promise.resolve(); },
+    notify: function () { return Promise.resolve(); },
+    copy: function (t) { return navigator.clipboard.writeText(String(t)); },
+    storeGet: function (key) { return Promise.resolve(load("cms-store-" + key, undefined)); },
+    storeSet: function (key, v) { save("cms-store-" + key, v); return Promise.resolve(true); },
+    onEvent: function (fn) { listeners.push(fn); }
+  };
+
+  // check again every 20 minutes while the suite is open
+  if (!INLINE) setInterval(function () { refresh().then(function (s) { if (s) listeners.forEach(function (fn) { fn({ type: "state", state: s }); }); }); }, 20 * 60000);
+
+  // the Install button (Chrome and Edge offer this)
+  var offer = null, btn = document.getElementById("install");
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); offer = e; if (btn) btn.hidden = false; });
+  if (btn) btn.addEventListener("click", function () { if (offer) { offer.prompt(); offer = null; btn.hidden = true; } });
+  window.addEventListener("appinstalled", function () { if (btn) btn.hidden = true; });
+  if (!INLINE && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+})();
