@@ -173,7 +173,9 @@
 
   // the Install button (Chrome and Edge offer this)
   var offer = null, btn = document.getElementById("install");
-  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); offer = e; if (btn) btn.hidden = false; });
+  // Already running as the installed app: never show the Install button.
+  var installed = (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: window-controls-overlay)").matches)) || navigator.standalone === true;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); offer = e; if (btn && !installed) btn.hidden = false; });
   if (btn) btn.addEventListener("click", function () { if (offer) { offer.prompt(); offer = null; btn.hidden = true; } });
   window.addEventListener("appinstalled", function () { if (btn) btn.hidden = true; });
   if (!INLINE && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
