@@ -7,7 +7,7 @@ var ICONS = {
   refresh: '<path d="M19 12a7 7 0 1 1-2.1-5M19 4.5V8h-3.5"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'
 };
-var state = { tab: "all", q: "" }, HIDE_SETTINGS = false, LIST_VERSION = "";
+var state = { tab: "all", q: "" }, HIDE_SETTINGS = false, LIST_VERSION = "", WEB_VERSION = "", WEB_LATEST = "";
 var pins = {};
 var main = document.getElementById("main"), nav = document.getElementById("nav"), toast = document.getElementById("toast"), q = document.getElementById("q"), tt;
 
@@ -28,6 +28,8 @@ function apply(s) {
   if (s.caps) CAPS = s.caps;
   if (s.hideSettings) HIDE_SETTINGS = true;
   if (s.listVersion) LIST_VERSION = s.listVersion;
+  if (s.webVersion) WEB_VERSION = s.webVersion;
+  if (s.webLatest) WEB_LATEST = s.webLatest;
   showVersion();
   if (!GROUPS.length) {
     var seenG = {}; APPS.forEach(function (a) { if (!seenG[a.group]) { seenG[a.group] = 1; GROUPS.push({ id: a.group, label: a.group }); } });
@@ -39,11 +41,14 @@ function showVersion() {
   var side = document.querySelector(".side"); if (!side || !VERSION) return;
   var v = document.getElementById("ver");
   if (!v) { v = el("div", "ver"); v.id = "ver"; side.appendChild(v); }
-  v.textContent = (VERSION === "web" ? "Web app" : "Desktop app v" + VERSION) + (LIST_VERSION ? " \u00b7 Tools list " + LIST_VERSION : "");
+  var web = VERSION === "web";
+  var me = web ? "Web app" + (WEB_VERSION ? " v" + WEB_VERSION : "") : "Desktop app v" + VERSION;
+  var fresh = web ? (WEB_LATEST && WEB_VERSION && WEB_LATEST !== WEB_VERSION ? "v" + WEB_LATEST + " ready, reopen the app" : "latest") : (!UPDATE ? "latest" : "v" + UPDATE.latest + " available");
+  v.textContent = me + " \u00b7 " + fresh + (LIST_VERSION ? " \u00b7 Tools list " + LIST_VERSION : "");
   v.title = "Tell this to whoever looks after the suite if something seems out of date.";
   // the same, small, under the name at the top, so it's always visible
   var sub = document.querySelector(".brand span");
-  if (sub) sub.textContent = "ShareChat \u00b7 " + (VERSION === "web" ? "Web app" : "Desktop v" + VERSION);
+  if (sub) sub.textContent = "ShareChat \u00b7 " + (web ? "Web" + (WEB_VERSION ? " v" + WEB_VERSION : " app") : "Desktop v" + VERSION) + (fresh === "latest" ? " \u00b7 latest" : "");
 }
 function setApps(list) { if (list) { APPS = list; renderNav(); render(); } }
 function flagged() { return APPS.filter(function (a) { return a.badge; }); }
