@@ -12,6 +12,11 @@
   var isStr = function (v, max) { return typeof v === "string" && v.length > 0 && v.length <= max; };
   var SCHEME = /^(?!https?:|file:|javascript:|data:|blob:|vbscript:)[a-z][a-z0-9+.\-]{2,30}:\/\/[\w\-.\/?=&%]*$/i;
 
+  // Which browser is this? Chrome-only features (extensions, folder access) need Chrome or Edge on a computer.
+  var UA = navigator.userAgent || "";
+  var MOBILE = /Android|iPhone|iPad|iPod/i.test(UA) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(UA));
+  var CHROMIUM = !MOBILE && (!!(navigator.userAgentData && navigator.userAgentData.brands && navigator.userAgentData.brands.some(function (b) { return /Chrom|Edge/i.test(b.brand); })) || (/Chrome\/|Edg\//.test(UA) && !/Firefox|FxiOS|OPR\//.test(UA)));
+  var SAFARI = /Safari\//.test(UA) && !/Chrome\/|Chromium|CriOS|Edg|FxiOS|Firefox/.test(UA);
   function action(a, label) {
     if (!a || typeof a !== "object") return null;
     var o = { label: isStr(a.label, 24) ? a.label : label, kind: a.kind, off: "" };
@@ -22,6 +27,7 @@
       var id = isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId) ? a.extId : "";
       o.extId = id; o.getUrl = isStr(a.getUrl, 2000) && /^https:\/\//i.test(a.getUrl) ? a.getUrl : "";
       o.label = id && EXT.hasOwnProperty(id) ? "Open" : (id ? "Get extension" : "How to open");
+      if (!CHROMIUM) o.off = "Needs Chrome or Edge";
     }
     else if (a.kind === "app" || a.kind === "macapp") {
       o.kind = "app";
@@ -44,6 +50,7 @@
     if (Array.isArray(a.how)) out.how = a.how.filter(function (s) { return isStr(s, 400); }).slice(0, 8);
     if (isStr(a.download, 2000) && /^https:\/\//i.test(a.download)) out.download = a.download;
     if (a.watch === true && first.kind === "web") out.watch = true;
+    if (!CHROMIUM && (a.kind === "extension" || a.needs === "chromium")) out.note = MOBILE ? "Use a computer with Chrome or Edge" : "Use Chrome or Edge for this one";
     if (first.extId && EXT[first.extId]) { if (EXT[first.extId] === "?") out.version = "Older copy · reload it in Chrome"; else { out.version = "v" + EXT[first.extId]; seen.current[a.id] = "ext-" + EXT[first.extId]; } }
     return out;
   }
@@ -200,7 +207,13 @@
   // Already running as the installed app: never show the Install button.
   var installed = (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: window-controls-overlay)").matches)) || navigator.standalone === true;
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); offer = e; if (btn && !installed) btn.hidden = false; });
-  if (btn) btn.addEventListener("click", function () { if (offer) { offer.prompt(); offer = null; btn.hidden = true; } });
+  // Safari has no install prompt: show the button with the steps instead (Firefox can't install sites, so it stays hidden there)
+  if (btn && !installed && SAFARI) btn.hidden = false;
+  function tell(t) { var el = document.getElementById("toast"); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(tell.t); tell.t = setTimeout(function () { el.hidden = true; }, 9000); }
+  if (btn) btn.addEventListener("click", function () {
+    if (offer) { offer.prompt(); offer = null; btn.hidden = true; return; }
+    if (SAFARI) tell(MOBILE ? "To install: tap the Share button, then Add to Home Screen." : "To install: in the Safari menu bar choose File, then Add to Dock.");
+  });
   window.addEventListener("appinstalled", function () { if (btn) btn.hidden = true; });
   if (!INLINE && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 })();
