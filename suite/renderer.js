@@ -48,7 +48,7 @@ function showVersion() {
   v.title = "Tell this to whoever looks after the suite if something seems out of date.";
   // the same, small, under the name at the top, so it's always visible
   var sub = document.querySelector(".brand span");
-  if (sub) sub.textContent = "ShareChat \u00b7 " + (web ? "Web" + (WEB_VERSION ? " v" + WEB_VERSION : " app") : "Desktop v" + VERSION) + (fresh === "latest" ? " \u00b7 latest" : "");
+  if (sub) sub.textContent = "ShareChat" + ((web ? WEB_VERSION : VERSION) ? " \u00b7 v" + (web ? WEB_VERSION : VERSION) : "");
 }
 function setApps(list) { if (list) { APPS = list; renderNav(); render(); } }
 function flagged() { return APPS.filter(function (a) { return a.badge; }); }
