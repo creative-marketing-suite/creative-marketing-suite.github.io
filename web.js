@@ -156,12 +156,12 @@
   }
   // Every tool opens as a tab in one browser window (with the browser's own Back, Forward and Refresh).
   // Clicking a tool that is already open just brings its tab forward instead of opening another copy.
+  var OPEN = {};
   function openTool(url, key) {
-    var w = null; try { w = window.open("", "cms-" + key); } catch (e) {}
-    if (!w) { window.open(url, "_blank"); return; }
-    var blank = false; try { blank = !w.location.href || w.location.href === "about:blank"; } catch (e) { blank = false; }
-    if (blank) w.location.href = url;
-    try { w.focus(); } catch (e) {}
+    var w = OPEN[key];
+    if (w && !w.closed) { try { w.focus(); return; } catch (e) {} }
+    w = window.open(url, "_blank");          // a normal browser tab (from the installed app, Chrome opens it in a regular window)
+    if (w) OPEN[key] = w;
   }
   function run(id, n) {
     var a = APPS.filter(function (x) { return x.id === id; })[0], x = a && a.actions[n || 0];
