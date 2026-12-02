@@ -107,6 +107,7 @@
   // Tools on sites that allow it can be checked for changes automatically.
   // Chrome extensions: is it installed, and which version is in its folder right now?
   var EXT = {}, LISTV = "";
+  var WEB_VERSION = "3.2.0", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
   function probeExtensions(list) {
     var ids = []; (list || []).forEach(function (a) { if (a && a.kind === "extension" && isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId)) ids.push(a.extId); });
     return Promise.all(ids.map(function (id) {
@@ -135,7 +136,7 @@
     }));
   }
   function state() {
-    return { apps: decorated(), groups: GROUPS, platform: "web", version: "web", listVersion: LISTV, news: NEWS && seen.news !== NEWS.id ? NEWS : null, update: null, settings: settings, caps: !INLINE && window.Notification ? ["notify"] : [], hideSettings: !!INLINE };
+    return { apps: decorated(), groups: GROUPS, platform: "web", version: "web", webVersion: WEB_VERSION, webLatest: WEB_LATEST, listVersion: LISTV, news: NEWS && seen.news !== NEWS.id ? NEWS : null, update: null, settings: settings, caps: !INLINE && window.Notification ? ["notify"] : [], hideSettings: !!INLINE };
   }
   var checking = null;
   function refresh() {
@@ -150,6 +151,7 @@
       GROUPS = Array.isArray(d.groups) ? d.groups.filter(function (g) { return g && isStr(g.id, 30) && isStr(g.label, 40); }) : [];
       NEWS = d.news && isStr(d.news.id, 40) && isStr(d.news.text, 400) ? { id: d.news.id, text: d.news.text } : null;
       LISTV = isStr(d.listVersion, 24) ? d.listVersion : LISTV;
+      WEB_LATEST = isStr(d.webLatest, 20) ? d.webLatest : WEB_LATEST;
       if (!INLINE) save("cms-list", d);
       return (INLINE ? Promise.resolve() : checkTags()).then(function () { settle(); notifyNew(); paint(); return state(); });
     }).catch(function () { return null; }).then(function (s) { checking = null; return s; });
