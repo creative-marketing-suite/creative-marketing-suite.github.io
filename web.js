@@ -44,7 +44,7 @@
     if (Array.isArray(a.how)) out.how = a.how.filter(function (s) { return isStr(s, 400); }).slice(0, 8);
     if (isStr(a.download, 2000) && /^https:\/\//i.test(a.download)) out.download = a.download;
     if (a.watch === true && first.kind === "web") out.watch = true;
-    if (first.extId && EXT[first.extId] && EXT[first.extId] !== "?") { out.version = "v" + EXT[first.extId]; seen.current[a.id] = "ext-" + EXT[first.extId]; }
+    if (first.extId && EXT[first.extId]) { if (EXT[first.extId] === "?") out.version = "Older copy · reload it in Chrome"; else { out.version = "v" + EXT[first.extId]; seen.current[a.id] = "ext-" + EXT[first.extId]; } }
     return out;
   }
   function badge(a) {
