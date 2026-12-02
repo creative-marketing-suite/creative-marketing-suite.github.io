@@ -21,7 +21,7 @@
     else if (a.kind === "extension") {
       var id = isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId) ? a.extId : "";
       o.extId = id; o.getUrl = isStr(a.getUrl, 2000) && /^https:\/\//i.test(a.getUrl) ? a.getUrl : "";
-      o.label = id && EXT[id] ? "Open" : (id ? "Get extension" : "How to open");
+      o.label = id && EXT.hasOwnProperty(id) ? "Open" : (id ? "Get extension" : "How to open");
     }
     else if (a.kind === "app" || a.kind === "macapp") {
       o.kind = "app";
@@ -44,7 +44,7 @@
     if (Array.isArray(a.how)) out.how = a.how.filter(function (s) { return isStr(s, 400); }).slice(0, 8);
     if (isStr(a.download, 2000) && /^https:\/\//i.test(a.download)) out.download = a.download;
     if (a.watch === true && first.kind === "web") out.watch = true;
-    if (first.extId && EXT[first.extId]) { out.version = "v" + EXT[first.extId]; seen.current[a.id] = "ext-" + EXT[first.extId]; }
+    if (first.extId && EXT[first.extId] && EXT[first.extId] !== "?") { out.version = "v" + EXT[first.extId]; seen.current[a.id] = "ext-" + EXT[first.extId]; }
     return out;
   }
   function badge(a) {
@@ -103,8 +103,10 @@
     var ids = []; (list || []).forEach(function (a) { if (a && a.kind === "extension" && isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId)) ids.push(a.extId); });
     return Promise.all(ids.map(function (id) {
       return fetch("chrome-extension://" + id + "/manifest.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (m) { if (m && isStr(m.version, 30)) EXT[id] = m.version; else delete EXT[id]; })
-        .catch(function () { delete EXT[id]; });
+        .then(function (m) { if (m && isStr(m.version, 30)) EXT[id] = m.version; else throw 0; })
+        .catch(function () {   // older copies don't share their version, but their page still answers
+          return fetch("chrome-extension://" + id + "/app.html", { cache: "no-store" }).then(function (r) { if (r.ok) EXT[id] = "?"; else delete EXT[id]; }).catch(function () { delete EXT[id]; });
+        });
     }));
   }
   function checkTags() {
@@ -146,7 +148,7 @@
     if (x.kind === "link") { window.open(x.url, "_blank", "noopener"); return Promise.resolve({ ok: true }); }
     if (x.kind === "copy") { return navigator.clipboard.writeText(x.text).then(function () { return { ok: true, message: "Copied." }; }, function () { return { ok: false, message: "Could not copy." }; }); }
     if (x.kind === "extension") {
-      if (x.extId && EXT[x.extId]) { window.open("chrome-extension://" + x.extId + "/app.html", "_blank"); return Promise.resolve({ ok: true }); }
+      if (x.extId && EXT.hasOwnProperty(x.extId)) { window.open("chrome-extension://" + x.extId + "/app.html", "_blank"); return Promise.resolve({ ok: true }); }
       if (x.getUrl) window.open(x.getUrl, "_blank", "noopener");
       return Promise.resolve({ ok: true, message: x.extId ? "To install: in Chrome open the Extensions page (chrome://extensions), turn on Developer mode, click Load unpacked and pick the " + a.name + " folder from Google Drive. Then come back and click Open." : "Click the " + a.name + " icon in Chrome's toolbar." });
     }
