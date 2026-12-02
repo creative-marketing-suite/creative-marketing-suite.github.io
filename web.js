@@ -18,7 +18,11 @@
     if (a.kind === "web") { if (!/^https?:\/\//i.test(a.url || "")) return null; o.url = a.url; o.tab = a.open === "tab"; o.size = Array.isArray(a.size) ? a.size : null; }
     else if (a.kind === "link") { if (!/^https:\/\//i.test(a.url || "")) return null; o.url = a.url; }
     else if (a.kind === "copy") { if (!isStr(a.text, 5000)) return null; o.text = a.text; if (!isStr(a.label, 24)) o.label = "Copy"; }
-    else if (a.kind === "extension") { o.label = "How to open"; }
+    else if (a.kind === "extension") {
+      var id = isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId) ? a.extId : "";
+      o.extId = id; o.getUrl = isStr(a.getUrl, 2000) && /^https:\/\//i.test(a.getUrl) ? a.getUrl : "";
+      o.label = id && EXT[id] ? "Open" : (id ? "Get extension" : "How to open");
+    }
     else if (a.kind === "app" || a.kind === "macapp") {
       o.kind = "app";
       var mac = /Mac/i.test(navigator.platform || navigator.userAgent);
@@ -40,6 +44,7 @@
     if (Array.isArray(a.how)) out.how = a.how.filter(function (s) { return isStr(s, 400); }).slice(0, 8);
     if (isStr(a.download, 2000) && /^https:\/\//i.test(a.download)) out.download = a.download;
     if (a.watch === true && first.kind === "web") out.watch = true;
+    if (first.extId && EXT[first.extId]) { out.version = "v" + EXT[first.extId]; seen.current[a.id] = "ext-" + EXT[first.extId]; }
     return out;
   }
   function badge(a) {
@@ -92,6 +97,16 @@
     save("cms-seen", seen);
   }
   // Tools on sites that allow it can be checked for changes automatically.
+  // Chrome extensions: is it installed, and which version is in its folder right now?
+  var EXT = {};
+  function probeExtensions(list) {
+    var ids = []; (list || []).forEach(function (a) { if (a && a.kind === "extension" && isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId)) ids.push(a.extId); });
+    return Promise.all(ids.map(function (id) {
+      return fetch("chrome-extension://" + id + "/manifest.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (m) { if (m && isStr(m.version, 30)) EXT[id] = m.version; else delete EXT[id]; })
+        .catch(function () { delete EXT[id]; });
+    }));
+  }
   function checkTags() {
     return Promise.all(APPS.filter(function (a) { return a.watch; }).map(function (a) {
       return fetch(a.actions[0].url, { method: "HEAD", cache: "no-store", mode: "cors" }).then(function (r) {
@@ -108,6 +123,9 @@
     if (checking) return checking;
     checking = (INLINE ? Promise.resolve(INLINE) : fetch(LIST + "?" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })).then(function (d) {
       if (!d || !Array.isArray(d.apps)) return null;
+      return (INLINE ? Promise.resolve() : probeExtensions(d.apps)).then(function () { return d; });
+    }).then(function (d) {
+      if (!d) return null;
       var apps = d.apps.map(clean).filter(Boolean); if (!apps.length) return null;
       APPS = apps;
       GROUPS = Array.isArray(d.groups) ? d.groups.filter(function (g) { return g && isStr(g.id, 30) && isStr(g.label, 40); }) : [];
@@ -127,7 +145,11 @@
     }
     if (x.kind === "link") { window.open(x.url, "_blank", "noopener"); return Promise.resolve({ ok: true }); }
     if (x.kind === "copy") { return navigator.clipboard.writeText(x.text).then(function () { return { ok: true, message: "Copied." }; }, function () { return { ok: false, message: "Could not copy." }; }); }
-    if (x.kind === "extension") return Promise.resolve({ ok: true, message: "Click the " + a.name + " icon in Chrome's toolbar. If it is not there, see How to open on the card." });
+    if (x.kind === "extension") {
+      if (x.extId && EXT[x.extId]) { window.open("chrome-extension://" + x.extId + "/app.html", "_blank"); return Promise.resolve({ ok: true }); }
+      if (x.getUrl) window.open(x.getUrl, "_blank", "noopener");
+      return Promise.resolve({ ok: true, message: x.extId ? "To install: in Chrome open the Extensions page (chrome://extensions), turn on Developer mode, click Load unpacked and pick the " + a.name + " folder from Google Drive. Then come back and click Open." : "Click the " + a.name + " icon in Chrome's toolbar." });
+    }
     if (x.kind === "app" && x.scheme) { window.location.href = x.scheme; return Promise.resolve({ ok: true, message: "If nothing opened, " + a.name + " is not installed on this computer yet." }); }
     return Promise.resolve({ ok: false, message: "That cannot be opened from the web version." });
   }
