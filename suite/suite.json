@@ -88,9 +88,9 @@
       "id": "cpe",
       "kind": "web",
       "watch": true,
-      "version": "2 Dec 2026 · 17:20",
+      "version": "2 Dec 2026 · 17:45",
       "updated": "2026-12-02",
-      "notes": "Resize handles 500+ ads without crashing, and ↻ Continue last folders picks up where it stopped. Also: 🗂 pick whole folders (several at once), each video goes into its folder's category."
+      "notes": "Resize handles 500+ ads without crashing and continues where it stopped (untick “Skip ones already made” to start again from the beginning). Also: 🗂 pick whole folders, each video goes into its folder's category."
     },
     {
       "name": "Rebrand Studio",
