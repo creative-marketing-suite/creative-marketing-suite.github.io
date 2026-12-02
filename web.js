@@ -106,7 +106,7 @@
   }
   // Tools on sites that allow it can be checked for changes automatically.
   // Chrome extensions: is it installed, and which version is in its folder right now?
-  var EXT = {};
+  var EXT = {}, LISTV = "";
   function probeExtensions(list) {
     var ids = []; (list || []).forEach(function (a) { if (a && a.kind === "extension" && isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId)) ids.push(a.extId); });
     return Promise.all(ids.map(function (id) {
@@ -135,7 +135,7 @@
     }));
   }
   function state() {
-    return { apps: decorated(), groups: GROUPS, platform: "web", version: "web", news: NEWS && seen.news !== NEWS.id ? NEWS : null, update: null, settings: settings, caps: !INLINE && window.Notification ? ["notify"] : [], hideSettings: !!INLINE };
+    return { apps: decorated(), groups: GROUPS, platform: "web", version: "web", listVersion: LISTV, news: NEWS && seen.news !== NEWS.id ? NEWS : null, update: null, settings: settings, caps: !INLINE && window.Notification ? ["notify"] : [], hideSettings: !!INLINE };
   }
   var checking = null;
   function refresh() {
@@ -149,6 +149,7 @@
       APPS = apps;
       GROUPS = Array.isArray(d.groups) ? d.groups.filter(function (g) { return g && isStr(g.id, 30) && isStr(g.label, 40); }) : [];
       NEWS = d.news && isStr(d.news.id, 40) && isStr(d.news.text, 400) ? { id: d.news.id, text: d.news.text } : null;
+      LISTV = isStr(d.listVersion, 24) ? d.listVersion : LISTV;
       if (!INLINE) save("cms-list", d);
       return (INLINE ? Promise.resolve() : checkTags()).then(function () { settle(); notifyNew(); paint(); return state(); });
     }).catch(function () { return null; }).then(function (s) { checking = null; return s; });
@@ -185,6 +186,21 @@
     NEWS = cached.news && cached.news.id ? cached.news : null;
   }
 
+  // Download the desktop app (Workspace window with all tools as tabs) for this computer
+  var REL = "https://github.com/creative-marketing-suite/creative-marketing-suite.github.io/releases/latest/download/";
+  function getDesktop() {
+    var isWin = /Windows/i.test(UA), isMac = /Macintosh|Mac OS X/i.test(UA) && !MOBILE;
+    if (MOBILE || (!isWin && !isMac)) return Promise.resolve({ ok: false, message: "The desktop app is for Mac and Windows computers. Open this page on your computer to get it." });
+    if (isWin) { window.location.href = REL + "Creative-Marketing-Suite-Windows.zip"; return Promise.resolve({ ok: true, message: "Downloading for Windows. Unzip it, open the folder and double-click Creative Marketing Suite - ShareChat. It updates itself after that." }); }
+    var arch = navigator.userAgentData && navigator.userAgentData.getHighEntropyValues ? navigator.userAgentData.getHighEntropyValues(["architecture"]).then(function (v) { return v.architecture; }).catch(function () { return ""; }) : Promise.resolve("");
+    return arch.then(function (a) {
+      var intel = a === "x86";
+      window.location.href = REL + (intel ? "Creative-Marketing-Suite-Mac-Intel.zip" : "Creative-Marketing-Suite-Mac-AppleSilicon.zip");
+      var cmd = "xattr -cr \"/Applications/Creative Marketing Suite - ShareChat.app\"";
+      try { navigator.clipboard.writeText(cmd); } catch (e) {}
+      return { ok: true, message: "Downloading for Mac" + (intel ? " (Intel)" : "") + ". Unzip it and drag the app into Applications. If macOS says it is damaged: open Terminal, paste (it's copied) and press Return, then open the app. It updates itself after that." };
+    });
+  }
   window.suite = {
     api: 3,
     state: function () { return APPS.length ? Promise.resolve(state()) : refresh().then(function (s) { return s || state(); }); },
@@ -210,6 +226,7 @@
     copy: function (t) { return navigator.clipboard.writeText(String(t)); },
     storeGet: function (key) { return Promise.resolve(load("cms-store-" + key, undefined)); },
     storeSet: function (key, v) { save("cms-store-" + key, v); return Promise.resolve(true); },
+    getDesktop: function () { return getDesktop(); },
     onEvent: function (fn) { listeners.push(fn); }
   };
 
