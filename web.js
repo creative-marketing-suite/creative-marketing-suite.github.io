@@ -155,23 +155,27 @@
     }).catch(function () { return null; }).then(function (s) { checking = null; return s; });
     return checking;
   }
-  // Every tool opens in its own window, outside the browser's tabs.
-  // Clicking a tool that is already open just brings its tab forward instead of opening another copy.
-  var OPEN = {};
-  function openTool(url, key) {
-    var w = OPEN[key];
-    if (w && !w.closed) { try { w.focus(); return; } catch (e) {} }
-    // each tool in its own app-style window, outside the browser's tabs (Cmd+[ goes back, Cmd+R refreshes)
-    w = window.open(url, "_blank", "popup,width=" + Math.min(1440, screen.availWidth) + ",height=" + Math.min(920, screen.availHeight));
-    if (w) OPEN[key] = w;
+  // Tools open in their own windows, kept apart from the suite app, so the suite's Dock icon always brings back
+  // this launcher. A tool opened in the last 8 hours asks once before opening a second copy.
+  var opened = load("cms-opened", {}), pending = {};
+  function openTool(url, key, name) {
+    var now = Date.now();
+    if (opened[key] && now - opened[key] < 8 * 3600000 && !(pending[key] && now - pending[key] < 8000)) {
+      pending[key] = now;
+      return (name || "This tool") + " may already be open in its own window. Check your windows (Cmd+` or the Window menu), or click Open again for a new one.";
+    }
+    delete pending[key];
+    window.open(url, "_blank", "popup,noopener,width=" + Math.min(1440, screen.availWidth) + ",height=" + Math.min(920, screen.availHeight));
+    opened[key] = now; save("cms-opened", opened);
+    return "";
   }
   function run(id, n) {
     var a = APPS.filter(function (x) { return x.id === id; })[0], x = a && a.actions[n || 0];
     if (!x || x.off) return Promise.resolve({ ok: false, message: "That cannot be opened from the web version." });
-    if (x.kind === "web" || x.kind === "link") { openTool(x.url, a.id + "-" + (n || 0)); return Promise.resolve({ ok: true }); }
+    if (x.kind === "web" || x.kind === "link") { var m = openTool(x.url, a.id + "-" + (n || 0), a.name); return Promise.resolve(m ? { ok: true, message: m } : { ok: true }); }
     if (x.kind === "copy") { return navigator.clipboard.writeText(x.text).then(function () { return { ok: true, message: "Copied." }; }, function () { return { ok: false, message: "Could not copy." }; }); }
     if (x.kind === "extension") {
-      if (x.extId && EXT.hasOwnProperty(x.extId)) { openTool("chrome-extension://" + x.extId + "/app.html", a.id); return Promise.resolve({ ok: true }); }
+      if (x.extId && EXT.hasOwnProperty(x.extId)) { var m2 = openTool("chrome-extension://" + x.extId + "/app.html", a.id, a.name); return Promise.resolve(m2 ? { ok: true, message: m2 } : { ok: true }); }
       if (x.getUrl) window.open(x.getUrl, "_blank", "noopener");
       return Promise.resolve({ ok: true, message: x.extId ? "To install: in Chrome open the Extensions page (chrome://extensions), turn on Developer mode, click Load unpacked and pick the " + a.name + " folder from Google Drive. Then come back and click Open." : "Click the " + a.name + " icon in Chrome's toolbar." });
     }
