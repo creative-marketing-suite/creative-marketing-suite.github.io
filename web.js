@@ -50,6 +50,7 @@
     if (Array.isArray(a.how)) out.how = a.how.filter(function (s) { return isStr(s, 400); }).slice(0, 8);
     if (isStr(a.download, 2000) && /^https:\/\//i.test(a.download)) out.download = a.download;
     if (a.watch === true && first.kind === "web") out.watch = true;
+    if (VER[a.id]) { out.version = "v" + VER[a.id].v.replace(/^v/i, ""); seen.current[a.id] = "ver-" + VER[a.id].v; if (VER[a.id].t) out.notes = VER[a.id].t; }
     if (!CHROMIUM && (a.kind === "extension" || a.needs === "chromium")) out.note = MOBILE ? "Use a computer with Chrome or Edge" : "Use Chrome or Edge for this one";
     if (first.extId && EXT[first.extId]) { if (EXT[first.extId] === "?") out.version = "Older copy · reload it in Chrome"; else { out.version = "v" + EXT[first.extId]; seen.current[a.id] = "ext-" + EXT[first.extId]; } }
     return out;
@@ -116,6 +117,15 @@
         });
     }));
   }
+  // Tools that publish a version file (version.json with a "version") show their real version, live.
+  var VER = {};
+  function probeVersions(list) {
+    return Promise.all((list || []).filter(function (a) { return a && isStr(a.id, 40) && isStr(a.versionUrl, 2000) && /^https:\/\//i.test(a.versionUrl); }).map(function (a) {
+      return fetch(a.versionUrl + (a.versionUrl.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { if (j && isStr(String(j.version || ""), 30)) VER[a.id] = { v: String(j.version), t: isStr(j.title, 200) ? j.title : "" }; })
+        .catch(function () {});
+    }));
+  }
   function checkTags() {
     return Promise.all(APPS.filter(function (a) { return a.watch; }).map(function (a) {
       return fetch(a.actions[0].url, { method: "HEAD", cache: "no-store", mode: "cors" }).then(function (r) {
@@ -132,7 +142,7 @@
     if (checking) return checking;
     checking = (INLINE ? Promise.resolve(INLINE) : fetch(LIST + "?" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })).then(function (d) {
       if (!d || !Array.isArray(d.apps)) return null;
-      return (INLINE ? Promise.resolve() : probeExtensions(d.apps)).then(function () { return d; });
+      return (INLINE ? Promise.resolve() : Promise.all([probeExtensions(d.apps), probeVersions(d.apps)])).then(function () { return d; });
     }).then(function (d) {
       if (!d) return null;
       var apps = d.apps.map(clean).filter(Boolean); if (!apps.length) return null;
