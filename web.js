@@ -155,13 +155,14 @@
     }).catch(function () { return null; }).then(function (s) { checking = null; return s; });
     return checking;
   }
-  // Every tool opens as a tab in one browser window (with the browser's own Back, Forward and Refresh).
+  // Every tool opens in its own window, outside the browser's tabs.
   // Clicking a tool that is already open just brings its tab forward instead of opening another copy.
   var OPEN = {};
   function openTool(url, key) {
     var w = OPEN[key];
     if (w && !w.closed) { try { w.focus(); return; } catch (e) {} }
-    w = window.open(url, "_blank");          // a normal browser tab (from the installed app, Chrome opens it in a regular window)
+    // each tool in its own app-style window, outside the browser's tabs (Cmd+[ goes back, Cmd+R refreshes)
+    w = window.open(url, "_blank", "popup,width=" + Math.min(1440, screen.availWidth) + ",height=" + Math.min(920, screen.availHeight));
     if (w) OPEN[key] = w;
   }
   function run(id, n) {
