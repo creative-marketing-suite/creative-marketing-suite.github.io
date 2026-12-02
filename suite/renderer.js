@@ -44,14 +44,6 @@ function showVersion() {
   // the same, small, under the name at the top, so it's always visible
   var sub = document.querySelector(".brand span");
   if (sub) sub.textContent = "ShareChat \u00b7 " + (VERSION === "web" ? "Web app" : "Desktop v" + VERSION);
-  // web app only: offer the desktop app (tools in one Workspace window)
-  if (VERSION === "web" && window.suite && window.suite.getDesktop && !document.getElementById("getdesk")) {
-    var g = el("button", "nav-item getdesk", "");
-    g.id = "getdesk"; g.type = "button"; g.title = "All tools in one window with tabs, Back and Refresh";
-    g.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg><span>Get the desktop app</span>';
-    g.addEventListener("click", function () { window.suite.getDesktop().then(function (r) { if (r && r.message) say(r.message); }); });
-    side.insertBefore(g, v);
-  }
 }
 function setApps(list) { if (list) { APPS = list; renderNav(); render(); } }
 function flagged() { return APPS.filter(function (a) { return a.badge; }); }
