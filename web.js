@@ -154,18 +154,22 @@
     }).catch(function () { return null; }).then(function (s) { checking = null; return s; });
     return checking;
   }
+  // Every tool opens as a tab in one browser window (with the browser's own Back, Forward and Refresh).
+  // Clicking a tool that is already open just brings its tab forward instead of opening another copy.
+  function openTool(url, key) {
+    var w = null; try { w = window.open("", "cms-" + key); } catch (e) {}
+    if (!w) { window.open(url, "_blank"); return; }
+    var blank = false; try { blank = !w.location.href || w.location.href === "about:blank"; } catch (e) { blank = false; }
+    if (blank) w.location.href = url;
+    try { w.focus(); } catch (e) {}
+  }
   function run(id, n) {
     var a = APPS.filter(function (x) { return x.id === id; })[0], x = a && a.actions[n || 0];
     if (!x || x.off) return Promise.resolve({ ok: false, message: "That cannot be opened from the web version." });
-    if (x.kind === "web") {
-      var feat = x.tab ? "" : "popup,width=" + (x.size ? x.size[0] : 1280) + ",height=" + (x.size ? x.size[1] : 860);
-      var w = window.open(x.url, "_blank", feat + (feat ? "," : "") + "noopener");
-      return Promise.resolve({ ok: true });
-    }
-    if (x.kind === "link") { window.open(x.url, "_blank", "noopener"); return Promise.resolve({ ok: true }); }
+    if (x.kind === "web" || x.kind === "link") { openTool(x.url, a.id + "-" + (n || 0)); return Promise.resolve({ ok: true }); }
     if (x.kind === "copy") { return navigator.clipboard.writeText(x.text).then(function () { return { ok: true, message: "Copied." }; }, function () { return { ok: false, message: "Could not copy." }; }); }
     if (x.kind === "extension") {
-      if (x.extId && EXT.hasOwnProperty(x.extId)) { window.open("chrome-extension://" + x.extId + "/app.html", "_blank"); return Promise.resolve({ ok: true }); }
+      if (x.extId && EXT.hasOwnProperty(x.extId)) { openTool("chrome-extension://" + x.extId + "/app.html", a.id); return Promise.resolve({ ok: true }); }
       if (x.getUrl) window.open(x.getUrl, "_blank", "noopener");
       return Promise.resolve({ ok: true, message: x.extId ? "To install: in Chrome open the Extensions page (chrome://extensions), turn on Developer mode, click Load unpacked and pick the " + a.name + " folder from Google Drive. Then come back and click Open." : "Click the " + a.name + " icon in Chrome's toolbar." });
     }
