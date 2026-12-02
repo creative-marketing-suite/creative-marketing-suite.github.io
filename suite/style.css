@@ -194,14 +194,7 @@ a.mini { display: inline-flex; align-items: center; text-decoration: none; }
 .card .more, .card .how { order: 1; }
 .card .foot { order: 2; }
 
-/* compact cards: how-to behind a ? button, Open row at the bottom */
+/* compact cards: Open row at the bottom, no how-to section */
 .desc { flex: 0 0 auto; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .card .foot { margin-top: auto; }
-.head { padding-right: 66px; }
-.card > .how { position: static; border: 0; padding: 0; }
-.how summary { position: absolute; z-index: 3; top: 14px; right: 46px; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; list-style: none; font-size: 0; color: var(--muted); }
-.how summary::-webkit-details-marker { display: none; }
-.how summary::before { content: "?"; display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; border: 1.5px solid currentColor; font: 700 12px var(--font-body); }
-.how summary:hover { color: var(--text); background: var(--glass-strong); }
-.how[open] summary { color: var(--neon); }
-.how ol { position: absolute; z-index: 4; left: 10px; right: 10px; top: 52px; bottom: 10px; overflow: auto; margin: 0; padding: 14px 14px 14px 32px; border-radius: 12px; background: rgba(12,17,27,0.97); border: 1px solid rgba(var(--neon-rgb),0.35); font-size: 13.5px; }
+.card > .how { display: none; }
