@@ -111,7 +111,7 @@
   // Tools on sites that allow it can be checked for changes automatically.
   // Chrome extensions: is it installed, and which version is in its folder right now?
   var EXT = {}, LISTV = "";
-  var WEB_VERSION = "3.5.1", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
+  var WEB_VERSION = "3.6.0", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
   function probeExtensions(list) {
     var ids = []; (list || []).forEach(function (a) { if (a && a.kind === "extension" && isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId)) ids.push(a.extId); });
     return Promise.all(ids.map(function (id) {
@@ -176,7 +176,7 @@
   function run(id, n) {
     var a = APPS.filter(function (x) { return x.id === id; })[0], x = a && a.actions[n || 0];
     if (!x || x.off) return Promise.resolve({ ok: false, message: "That cannot be opened from the web version." });
-    if (x.kind === "web" || x.kind === "link") { var m = openTool(x.url, a.id + "-" + (n || 0)); return Promise.resolve(m ? { ok: true, message: m } : { ok: true }); }
+    if (x.kind === "web" || x.kind === "link") { var m = openTool(window.cmsSSO ? window.cmsSSO(a.id, x.url) : x.url, a.id + "-" + (n || 0)); return Promise.resolve(m ? { ok: true, message: m } : { ok: true }); }
     if (x.kind === "copy") { return navigator.clipboard.writeText(x.text).then(function () { return { ok: true, message: "Copied." }; }, function () { return { ok: false, message: "Could not copy." }; }); }
     if (x.kind === "extension") {
       if (x.extId && EXT.hasOwnProperty(x.extId)) { var m2 = openTool("chrome-extension://" + x.extId + "/app.html", a.id); return Promise.resolve(m2 ? { ok: true, message: m2 } : { ok: true }); }
