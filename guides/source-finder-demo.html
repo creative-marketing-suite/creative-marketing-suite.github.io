@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html{overflow:hidden;background:#0b1020}body{margin:0;width:1280px;height:720px;overflow:hidden;transform-origin:0 0;font-family:"Instrument Sans",system-ui,sans-serif;background:#0b1020;color:#eaf0f8}
+.bg{position:absolute;inset:0;background:radial-gradient(40% 40% at 20% 20%,rgba(116,242,223,.16),transparent 70%),radial-gradient(40% 40% at 85% 25%,rgba(132,146,255,.2),transparent 70%)}
+.win{position:absolute;border-radius:12px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);transition:all .6s cubic-bezier(.2,.8,.2,1)}
+.bar{height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#2a2d36;color:#cfd3dc;font-size:13px}
+.dots i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}.dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+/* file window */
+#files{left:60px;top:150px;width:420px;height:330px;background:#1e2028}
+.side{position:absolute;left:0;top:34px;bottom:0;width:120px;background:#191b22;padding:12px 10px;font-size:13px;color:#9aa3b5;display:grid;align-content:start;gap:8px}
+.side b{color:#eaf0f8;font-weight:500;padding:4px 8px;border-radius:6px}.side .on{background:rgba(116,242,223,.15)}
+.area{position:absolute;left:120px;top:34px;right:0;bottom:0;padding:22px;display:flex;gap:34px;flex-wrap:wrap;align-content:flex-start}
+.item{width:110px;text-align:center;font-size:12px;line-height:1.3;color:#dfe4ee;word-break:break-word;transition:all .5s}
+.ic{width:64px;height:54px;margin:0 auto 6px;border-radius:8px;position:relative}
+.zip{background:linear-gradient(#c9cdd6,#a8aebb)}.zip::after{content:"ZIP";position:absolute;bottom:6px;left:0;right:0;font:700 11px sans-serif;color:#555}
+.folder{background:#5aa9ff;border-radius:4px 8px 8px 8px}.folder::before{content:"";position:absolute;top:-7px;left:0;width:26px;height:9px;background:#5aa9ff;border-radius:4px 4px 0 0}
+.hl{outline:2px solid #74f2df;outline-offset:4px;border-radius:8px}
+/* browser */
+#browser{left:520px;top:90px;width:700px;height:520px;background:#202124}
+.tabs{height:36px;background:#35363a;display:flex;align-items:flex-end;padding-left:80px}
+.tab{height:30px;width:200px;background:#202124;border-radius:8px 8px 0 0;font-size:12px;color:#ddd;display:flex;align-items:center;padding:0 12px}
+.addr{height:40px;background:#202124;display:flex;align-items:center;padding:0 14px}
+.url{flex:1;height:28px;border-radius:14px;background:#35363a;color:#e8eaed;font-size:13.5px;display:flex;align-items:center;padding:0 14px}
+.caret{display:inline-block;width:1px;height:15px;background:#fff;margin-left:1px;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.page{position:absolute;top:76px;left:0;right:0;bottom:0;background:#fff;color:#202124;opacity:0;transition:opacity .4s}
+.ph{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #e3e3e3;font-size:20px}
+.dev{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#444;padding:6px 8px;border-radius:8px;transition:box-shadow .3s}
+.tog{width:34px;height:18px;border-radius:9px;background:#bdc1c6;position:relative;transition:background .3s}.tog::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .3s}
+.tog.on{background:#1a73e8}.tog.on::after{left:18px}
+.btns{display:flex;gap:10px;padding:14px 22px;opacity:0;transition:opacity .4s}.btns span{border:1px solid #dadce0;border-radius:6px;padding:7px 12px;font-size:13px;color:#1a73e8}
+.drop{position:absolute;left:22px;right:22px;top:140px;bottom:22px;border:2px dashed transparent;border-radius:12px;transition:all .3s}
+.drop.on{border-color:#1a73e8;background:rgba(26,115,232,.06)}
+.card{position:absolute;left:22px;top:140px;width:300px;padding:16px;border:1px solid #dadce0;border-radius:10px;display:flex;gap:12px;align-items:center;opacity:0;transform:translateY(10px);transition:all .5s}
+.card .lg{width:40px;height:40px;border-radius:10px;background:#6a45c4;display:grid;place-items:center;color:#fff;font-weight:700}
+.card b{display:block;font-size:14.5px}.card small{color:#5f6368}
+/* launcher guide popup */
+#guide{left:340px;top:220px;width:600px;padding:26px;background:linear-gradient(160deg,#252a38,#1a1e29);border:1px solid rgba(255,255,255,.14);opacity:0;transform:scale(.96)}
+#guide h3{margin:0 0 14px;font-size:22px}.st{display:flex;gap:10px;align-items:center;padding:14px;border-radius:12px;border:1px solid rgba(116,242,223,.6);background:rgba(116,242,223,.1);font-size:16px}
+.st i{width:10px;height:10px;border-radius:50%;background:#74f2df}
+.gbtn{margin-top:16px;display:inline-flex;padding:10px 18px;border-radius:10px;background:#74f2df;color:#06231f;font-weight:600}
+/* cursor and captions */
+#cur{position:absolute;left:640px;top:400px;width:22px;height:22px;z-index:20;transition:left .8s cubic-bezier(.4,0,.2,1),top .8s cubic-bezier(.4,0,.2,1)}
+#cur svg{width:22px;height:22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.click{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2px solid #74f2df;z-index:19;animation:ck .5s ease-out forwards}@keyframes ck{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+#ghost{position:absolute;z-index:18;opacity:0;pointer-events:none;transition:left .9s cubic-bezier(.4,0,.2,1),top .9s cubic-bezier(.4,0,.2,1)}
+.cap{position:absolute;left:0;right:0;bottom:34px;text-align:center;z-index:30}
+.cap span{display:inline-flex;align-items:center;gap:12px;padding:12px 22px;border-radius:999px;background:rgba(10,14,22,.86);border:1px solid rgba(255,255,255,.14);font-size:21px;font-weight:600}
+.cap em{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#74f2df;color:#06231f;font-size:15px}
+.title{position:absolute;left:0;right:0;top:34px;text-align:center;font-size:15px;color:#9ba8be;letter-spacing:.08em;text-transform:uppercase}
+</style></head><body>
+<div class="bg"></div>
+<div class="title">How to add Source Finder Agent to Chrome</div>
+<div class="win" id="files"><div class="bar dots"><i></i><i></i><i></i><span id="ftitle" style="margin-left:8px">Downloads</span></div>
+  <div class="side"><b class="on" id="sDown">Downloads</b><b id="sDocs">Documents</b><b>Desktop</b></div>
+  <div class="area" id="area"><div class="item" id="zip"><div class="ic zip"></div>VideoFinderAgent_11.10.zip</div></div></div>
+<div class="win" id="browser"><div class="tabs"><div class="tab" id="tabt">New Tab</div></div><div class="addr"><div class="url" id="url"><span id="typed"></span><i class="caret"></i></div></div>
+  <div class="page" id="page"><div class="ph">Extensions<div class="dev" id="dev">Developer mode <i class="tog" id="tog"></i></div></div>
+   <div class="btns" id="btns"><span>Load unpacked</span><span>Pack extension</span><span>Update</span></div>
+   <div class="drop" id="drop"></div>
+   <div class="card" id="card"><div class="lg">SF</div><div><b>Source Finder Agent</b><small>11.10 · On</small></div></div></div></div>
+<div class="win" id="guide"><h3>Add Source Finder Agent to Chrome</h3><div class="st"><i></i>Installed ✓  Source Finder Agent v11.10 is in Chrome.</div><div class="gbtn">Open Source Finder Agent</div></div>
+<div id="ghost"><div class="item" style="opacity:.85"><div class="ic folder"></div>VideoFinderAgent</div></div>
+<div id="cur"><svg viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg></div>
+<div class="cap" id="cap"></div>
+<script>
+const $=id=>document.getElementById(id), wait=ms=>new Promise(r=>setTimeout(r,ms));
+let S=1;function fit(){S=Math.min(innerWidth/1280,innerHeight/720)||1;document.body.style.transform='scale('+S+')'}fit();addEventListener('resize',fit);
+function cap(n,t){$('cap').innerHTML=`<span><em>${n}</em>${t}</span>`}
+function mv(x,y){const c=$('cur');c.style.left=x+'px';c.style.top=y+'px'}
+function click(x,y){const k=document.createElement('div');k.className='click';k.style.left=(x+4)+'px';k.style.top=(y+4)+'px';document.body.appendChild(k);setTimeout(()=>k.remove(),600)}
+function center(el){const r=el.getBoundingClientRect();return [(r.left+r.width/2)/S,(r.top+r.height/2)/S]}
+async function clickOn(el,dy=0){const [x,y]=center(el);mv(x,y+dy);await wait(900);click(x,y+dy);await wait(350)}
+window.play=async()=>{
+  cap(1,'Click Download — the file lands in Downloads');await wait(900);
+  $('zip').classList.add('hl');await wait(1600);
+  cap(2,'Double-click it — it unzips into a VideoFinderAgent folder');
+  await clickOn($('zip'));click(...center($('zip')));await wait(500);
+  const f=document.createElement('div');f.className='item';f.id='fold';f.innerHTML='<div class="ic folder"></div>VideoFinderAgent';$('zip').classList.remove('hl');$('area').appendChild(f);f.classList.add('hl');await wait(1800);
+  const g=$('ghost');
+  cap(3,'Click "Copy the Extensions address", open a new tab, paste, Enter');
+  await clickOn($('url'));const t='chrome://extensions';for(let i=1;i<=t.length;i++){$('typed').textContent=t.slice(0,i);await wait(55)}
+  await wait(500);$('page').style.opacity=1;$('tabt').textContent='Extensions';await wait(1200);
+  cap(4,'Turn on Developer mode (top right)');$('dev').style.boxShadow='0 0 0 2px #1a73e8';
+  await clickOn($('tog'));$('tog').classList.add('on');$('btns').style.opacity=1;$('dev').style.boxShadow='';await wait(1300);
+  $('fold').classList.add('hl');cap(5,'Drag that folder onto the Extensions page');
+  const [ax,ay]=center($('fold'));g.style.transition='none';g.style.left=(ax-46)+'px';g.style.top=(ay-40)+'px';g.offsetHeight;g.style.transition='';
+  mv(ax,ay);await wait(900);g.style.opacity=1;$('drop').classList.add('on');const [px,py]=center($('drop'));g.style.left=(px-46)+'px';g.style.top=(py-40)+'px';mv(px,py);await wait(1100);
+  g.style.opacity=0;$('drop').classList.remove('on');$('card').style.opacity=1;$('card').style.transform='none';await wait(1600);
+  cap('✓','The launcher ticks itself — click Open');
+  $('files').style.opacity=.25;$('browser').style.opacity=.25;$('guide').style.opacity=1;$('guide').style.transform='none';
+  await clickOn(document.querySelector('.gbtn'));await wait(1800);window.done=true;
+  const r=document.createElement('button');r.textContent='\u21BB  Watch again';r.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;padding:16px 28px;border-radius:999px;border:0;background:#74f2df;color:#06231f;font:700 22px Instrument Sans,system-ui;cursor:pointer;box-shadow:0 0 40px rgba(116,242,223,.5)';r.onclick=()=>location.reload();document.body.appendChild(r);
+};
+if(!/norun/.test(location.search))addEventListener('load',()=>setTimeout(play,700));
+</script></body></html>
