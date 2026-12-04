@@ -58,8 +58,8 @@ function showVersion() {
   var web = VERSION === "web";
   var me = (web ? "Web app " : "Desktop app ") + EDITION + ((web ? WEB_VERSION : VERSION) ? " \u00b7 v" + (web ? WEB_VERSION : VERSION) : "");
   var fresh = web ? (WEB_LATEST && WEB_VERSION && WEB_LATEST !== WEB_VERSION ? "v" + WEB_LATEST + " ready, reopen the app" : "latest") : (!UPDATE ? "latest" : "v" + UPDATE.latest + " available");
-  v.textContent = me + " \u00b7 " + fresh + (LIST_VERSION ? " \u00b7 Tools list " + LIST_VERSION : "");
-  v.title = "Tell this to whoever looks after the suite if something seems out of date.";
+  v.textContent = me + " \u00b7 " + fresh;
+  v.title = "Tell this to whoever looks after the suite if something seems out of date." + (LIST_VERSION ? " (Tools list " + LIST_VERSION + ")" : "");
   // the same, small, under the name at the top, so it's always visible
   var sub = document.querySelector(".brand span");
   if (sub) sub.textContent = "ShareChat " + EDITION + ((web ? WEB_VERSION : VERSION) ? " \u00b7 v" + (web ? WEB_VERSION : VERSION) : "");
