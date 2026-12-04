@@ -29,9 +29,10 @@
     ".wl-slide.gone{opacity:0;transform:scale(.96);filter:blur(14px)}",
     ".wl-inner{max-width:720px}",
     // the liquid word: two layers melting into each other through a threshold filter
-    ".wl-morph{position:relative;height:1.25em;font:700 clamp(72px,12vw,150px)/1.2 var(--font-display);letter-spacing:-.03em;filter:url(#wl-goo) drop-shadow(0 0 40px rgba(116,242,223,.25))}",
-    ".wl-morph span{position:absolute;left:50%;top:0;transform:translateX(-50%);white-space:nowrap;",
+    ".wl-morph{position:relative;height:1.25em;font:700 clamp(72px,12vw,150px)/1.2 var(--font-display);letter-spacing:-.03em;filter:drop-shadow(0 0 40px rgba(116,242,223,.25))}",
+    ".wl-morph span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);line-height:1.15;white-space:nowrap;will-change:filter,opacity,transform;",
     "background:linear-gradient(110deg,#ffffff 0%,#d9fff8 22%,#74f2df 45%,#ffffff 52%,#8492ff 78%,#ffffff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wlSheen 4.5s linear infinite}",
+    ".wl-morph .wl-glint{background:linear-gradient(90deg,#fff,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;animation:none;mix-blend-mode:screen;opacity:0}",
     "@keyframes wlSheen{from{background-position:120% 0}to{background-position:-130% 0}}",
     ".wl-sub{color:var(--muted);font-size:clamp(17px,2vw,22px);margin-top:18px;opacity:0;transform:translateY(8px);transition:opacity .9s ease .3s,transform .9s ease .3s}",
     ".wl-sub.on{opacity:1;transform:none}",
@@ -72,14 +73,14 @@
     }
     var first = String(me.name || "").split(/\s+/)[0] || "there";
     var root = el("div", "wl"); root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); root.setAttribute("aria-label", "Welcome to the Creative Marketing Suite");
-    root.innerHTML = '<svg width="0" height="0" style="position:absolute"><filter id="wl-goo"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 255 -140"/></filter></svg>';
+    root.innerHTML = '<svg width="0" height="0" style="position:absolute"><filter id="wl-goo"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -11"/></filter></svg>';
     root.appendChild(el("div", "wl-fog"));
     var skip = el("button", "wl-skip", "Skip"); skip.type = "button"; root.appendChild(skip);
     var slides = [], dots = el("div", "wl-dots");
 
     // 1: liquid hello
     var s1 = el("div", "wl-slide"), i1 = el("div", "wl-inner");
-    var morph = el("div", "wl-morph"), a = el("span"), b = el("span"); morph.appendChild(a); morph.appendChild(b); morph.setAttribute("aria-label", "Hello");
+    var morph = el("div", "wl-morph"), a = el("span"), b = el("span"), gl = el("span", "wl-glint"); morph.appendChild(a); morph.appendChild(b); morph.appendChild(gl); gl.setAttribute("aria-hidden", "true"); morph.setAttribute("aria-label", "Hello");
     var sub = el("div", "wl-sub", "Welcome to the Creative Marketing Suite, " + first);
     var n1 = el("button", "wl-next", "Continue"); n1.type = "button"; n1.style.visibility = "hidden";
     i1.appendChild(morph); i1.appendChild(sub); i1.appendChild(n1); s1.appendChild(i1);
@@ -98,11 +99,6 @@
       });
     }).catch(function () {});
 
-    // 3: always the newest
-    var s3 = panel(svg('<path d="M19 12a7 7 0 1 1-2.1-5M19 4.5V8h-3.5"/>'), "Always the newest.", "Tools update by themselves. Each card shows when it last got better, so you always know you're on the latest.");
-    var chip = el("div", "wl-chip"); chip.appendChild(document.createTextNode("CPE Studio · 2027 · ")); chip.appendChild(el("b", "", "Updated today"));
-    s3.querySelector(".wl-inner").insertBefore(chip, s3.querySelector(".wl-next"));
-
     // 4: the team
     var s4 = panel(svg('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17.5 14.2A5.5 5.5 0 0 1 20.5 19"/>'), "You're part of the team.", "See who else uses the suite in the sidebar. Your profile lives at the top right.");
     var ppl = el("div", "wl-people"), list = (users || []).slice(0, 5);
@@ -117,10 +113,10 @@
     // 5: all set
     var s5 = el("div", "wl-slide"), i5 = el("div", "wl-inner");
     i5.appendChild(el("div", "wl-done", "You're all set."));
-    var p5 = el("p", "", "Let's make some great ads."); p5.style.marginTop = "18px"; i5.appendChild(p5);
+    var p5 = el("p", "", "Create, launch and measure. All from one place."); p5.style.marginTop = "18px"; i5.appendChild(p5);
     var go = el("button", "wl-go", "Get started →"); go.type = "button"; i5.appendChild(go); s5.appendChild(i5);
 
-    slides = [s1, s2, s3, s4, s5];
+    slides = [s1, s2, s4, s5];
     slides.forEach(function (s) { root.appendChild(s); dots.appendChild(el("i")); });
     root.appendChild(dots);
     document.body.appendChild(root);
@@ -149,31 +145,41 @@
     skip.addEventListener("click", close);
     go.addEventListener("click", close);
     n1.addEventListener("click", function () { show(1); });
-    [s2, s3, s4].forEach(function (s, k) { s.querySelector(".wl-next").addEventListener("click", function () { show(k + 2); }); });
+    [s2, s4].forEach(function (s, k) { s.querySelector(".wl-next").addEventListener("click", function () { show(k + 2); }); });
     show(0);
 
     // the liquid word animation
     function set(span, w) { span.textContent = w.t; span.style.fontFamily = w.f ? '"' + w.f + '", var(--font-display)' : ""; }
     function reveal() { sub.classList.add("on"); n1.style.visibility = "visible"; }
     if (REDUCED) { set(a, WORDS[0]); b.textContent = ""; reveal(); return; }
-    var idx = 0, HOLD = 900, MORPH = 1100, t0 = null, phase = "hold";
-    set(a, WORDS[0]); set(b, WORDS[1]); b.style.opacity = "0"; a.style.opacity = "1";
+    var idx = 0, HOLD = 900, MORPH = 1000, t0 = null, phase = "hold";
+    set(a, WORDS[0]); settle(a); b.style.opacity = "0"; gl.style.opacity = "0";
     setTimeout(reveal, 1400);
+    function ease(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    function mask(span, m) { span.style.webkitMaskImage = m; span.style.maskImage = m; }
+    function settle(span) { mask(span, "none"); span.style.filter = ""; span.style.opacity = "1"; span.style.transform = "translate(-50%,-50%)"; }
+    // k 0..1: the new word sweeps in through a soft diagonal wave of light, the old one dissolves behind it
+    function wave(k) {
+      var p = -30 + k * 160, wob = Math.sin(k * Math.PI);
+      mask(b, "linear-gradient(105deg,#000 " + (p - 30) + "%,rgba(0,0,0,.6) " + (p - 12) + "%,transparent " + p + "%)");
+      mask(a, "linear-gradient(105deg,transparent " + (p - 30) + "%,rgba(0,0,0,.4) " + (p - 14) + "%,#000 " + p + "%)");
+      mask(gl, "linear-gradient(105deg,transparent " + (p - 22) + "%,#000 " + (p - 12) + "%,transparent " + (p - 2) + "%)");
+      a.style.filter = "blur(" + (wob * 2.5).toFixed(2) + "px)"; b.style.filter = "blur(" + (wob * 1.5).toFixed(2) + "px)";
+      a.style.transform = "translate(-50%,-50%) scale(" + (1 + wob * .04).toFixed(4) + ") translateY(" + (-wob * 4).toFixed(1) + "px)";
+      b.style.transform = gl.style.transform = "translate(-50%,-50%) scale(" + (1.04 - k * .04 + wob * .02).toFixed(4) + ") translateY(" + ((1 - k) * 6).toFixed(1) + "px)";
+      a.style.opacity = String(1 - k * .4); b.style.opacity = String(.6 + k * .4); gl.style.opacity = String(wob * .85);
+    }
     function frame(ts) {
       if (!running) return;
       if (t0 == null) t0 = ts;
       var dt = ts - t0;
       if (phase === "hold") {
-        a.style.filter = ""; a.style.opacity = "1"; b.style.opacity = "0";
-        if (dt > HOLD) { if (idx >= WORDS.length - 1) return; phase = "morph"; t0 = ts; }
+        if (dt > HOLD) { if (idx >= WORDS.length - 1) return; set(b, WORDS[idx + 1]); set(gl, WORDS[idx + 1]); phase = "morph"; t0 = ts; }
       } else {
-        var f = Math.min(dt / MORPH, 1);
-        // incoming word sharpens, outgoing word blurs away; the threshold filter makes them melt together
-        b.style.filter = "blur(" + Math.min(8 / Math.max(f, 0.001) - 8, 100) + "px)"; b.style.opacity = Math.pow(f, 0.4);
-        var g = 1 - f; a.style.filter = "blur(" + Math.min(8 / Math.max(g, 0.001) - 8, 100) + "px)"; a.style.opacity = Math.pow(g, 0.4);
-        if (f >= 1) {
-          idx++; set(a, WORDS[idx]); a.style.filter = ""; a.style.opacity = "1";
-          b.style.opacity = "0"; b.style.filter = ""; if (idx < WORDS.length - 1) set(b, WORDS[idx + 1]);
+        wave(ease(Math.min(dt / MORPH, 1)));
+        if (dt >= MORPH) {
+          idx++; set(a, WORDS[idx]); settle(a);
+          b.style.opacity = "0"; gl.style.opacity = "0"; mask(b, "none");
           phase = "hold"; t0 = ts;
         }
       }

@@ -178,9 +178,11 @@
   function start() {
     if (!me || !ALLOWED.test(me.email) && me.email !== "vishnusunilwork@gmail.com") { me = null; save(KEY, null); showGate(""); return; }
     paint();
-    if (window.cmsWelcome) window.cmsWelcome(me, users);   // once only; it remembers
+    var welcomed = false;
+    function welcome() { if (!welcomed && me && window.cmsWelcome) { welcomed = true; window.cmsWelcome(me, users); } }   // once only; it remembers
+    setTimeout(welcome, 2500);   // don't wait forever if the network is slow
     call({ type: "hello", email: me.email, session: me.session }).then(function (r) {
-      if (r && r.ok) { users = r.users || users; save(USERS, users); paint(); }
+      if (r && r.ok) { users = r.users || users; save(USERS, users); paint(); welcome(); }
       else if (r && r.error === "signin") { me = null; save(KEY, null); paint(); showGate("Please sign in again."); }
     }).catch(function () {});   // offline: keep working with what we have
   }
