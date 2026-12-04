@@ -26,7 +26,7 @@
     else if (a.kind === "extension") {
       var id = isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId) ? a.extId : "";
       o.extId = id; o.getUrl = isStr(a.getUrl, 2000) && /^https:\/\//i.test(a.getUrl) ? a.getUrl : "";
-      o.zip = isStr(a.zip, 2000) && /^https:\/\//i.test(a.zip) ? a.zip : ""; o.folder = isStr(a.folder, 300) ? a.folder : ""; o.folderName = isStr(a.folderName, 80) ? a.folderName : ""; o.video = isStr(a.video, 300) && (/^[\w\/.-]+\.mp4$/.test(a.video) || /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/preview$/.test(a.video)) ? a.video : "";
+      o.zip = isStr(a.zip, 2000) && /^https:\/\//i.test(a.zip) ? a.zip : ""; o.folder = isStr(a.folder, 300) ? a.folder : ""; o.folderName = isStr(a.folderName, 80) ? a.folderName : ""; o.video = isStr(a.video, 300) && (/^[\w\/.-]+\.(mp4|html)$/.test(a.video) || /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/preview$/.test(a.video)) ? a.video : "";
       o.label = id && EXT.hasOwnProperty(id) ? "Open" : (id ? "Get extension" : "How to open");
       if (!CHROMIUM) o.off = "Needs Chrome or Edge";
     }
@@ -112,7 +112,7 @@
   // Tools on sites that allow it can be checked for changes automatically.
   // Chrome extensions: is it installed, and which version is in its folder right now?
   var EXT = {}, LISTV = "";
-  var WEB_VERSION = "3.7.1", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
+  var WEB_VERSION = "3.7.2", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
   function probeExtensions(list) {
     var ids = []; (list || []).forEach(function (a) { if (a && a.kind === "extension" && isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId)) ids.push(a.extId); });
     return Promise.all(ids.map(function (id) {
