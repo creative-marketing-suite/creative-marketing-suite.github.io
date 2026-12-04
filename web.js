@@ -50,7 +50,9 @@
     if (Array.isArray(a.how)) out.how = a.how.filter(function (s) { return isStr(s, 400); }).slice(0, 8);
     if (isStr(a.download, 2000) && /^https:\/\//i.test(a.download)) out.download = a.download;
     if (a.watch === true && first.kind === "web") out.watch = true;
+    if (isStr(a.versionUrl, 2000) && /^https:\/\//i.test(a.versionUrl)) out.versioned = true;
     if (VER[a.id]) { out.version = "v" + VER[a.id].v.replace(/^v/i, ""); seen.current[a.id] = "ver-" + VER[a.id].v; if (VER[a.id].t) out.notes = VER[a.id].t; }
+    else if (out.versioned && seen.current[a.id] && !/^ver-/.test(seen.current[a.id])) delete seen.current[a.id];   // drop an old ETag; wait for the version
     if (!CHROMIUM && (a.kind === "extension" || a.needs === "chromium")) out.note = MOBILE ? "Use a computer with Chrome or Edge" : "Use Chrome or Edge for this one";
     if (first.extId && EXT[first.extId]) { if (EXT[first.extId] === "?") out.version = "Older copy · reload it in Chrome"; else { out.version = "v" + EXT[first.extId]; seen.current[a.id] = "ext-" + EXT[first.extId]; } }
     return out;
@@ -79,7 +81,8 @@
     APPS.forEach(function (a) {
       if (seen.known.indexOf(a.id) === -1) return;
       var tag = seen.current[a.id] || "", ack = seen.acked[a.id];
-      if (!ack) seen.acked[a.id] = { u: a.updated || "", e: tag }; else if (!ack.e && tag) ack.e = tag;
+      if (!ack) seen.acked[a.id] = { u: a.updated || "", e: tag };
+      else if (tag && (!ack.e || (/^ver-/.test(tag) && !/^ver-/.test(ack.e)))) ack.e = tag;   // first version seen, or moving from ETag to version.json
     });
     save("cms-seen", seen);
   }
@@ -107,7 +110,7 @@
   // Tools on sites that allow it can be checked for changes automatically.
   // Chrome extensions: is it installed, and which version is in its folder right now?
   var EXT = {}, LISTV = "";
-  var WEB_VERSION = "3.2.1", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
+  var WEB_VERSION = "3.2.2", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
   function probeExtensions(list) {
     var ids = []; (list || []).forEach(function (a) { if (a && a.kind === "extension" && isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId)) ids.push(a.extId); });
     return Promise.all(ids.map(function (id) {
@@ -128,7 +131,7 @@
     }));
   }
   function checkTags() {
-    return Promise.all(APPS.filter(function (a) { return a.watch; }).map(function (a) {
+    return Promise.all(APPS.filter(function (a) { return a.watch && !a.versioned; }).map(function (a) {   // version.json wins over headers
       return fetch(a.actions[0].url, { method: "HEAD", cache: "no-store", mode: "cors" }).then(function (r) {
         var tag = r.ok ? (r.headers.get("etag") || r.headers.get("last-modified") || "") : "";
         if (tag) seen.current[a.id] = tag.replace(/^W\//, "").slice(0, 200);
