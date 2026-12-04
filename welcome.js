@@ -30,7 +30,7 @@
     ".wl-inner{max-width:720px}",
     // the liquid word: two layers melting into each other through a threshold filter
     ".wl-morph{position:relative;height:1.25em;font:700 clamp(72px,12vw,150px)/1.2 var(--font-display);letter-spacing:-.03em;filter:drop-shadow(0 0 40px rgba(116,242,223,.25))}",
-    ".wl-morph span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);line-height:1.15;white-space:nowrap;will-change:filter,opacity,transform;",
+    ".wl-morph span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);line-height:1.6;padding:.12em .22em;white-space:nowrap;will-change:filter,opacity,transform;",
     "background:linear-gradient(110deg,#ffffff 0%,#d9fff8 22%,#74f2df 45%,#ffffff 52%,#8492ff 78%,#ffffff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wlSheen 4.5s linear infinite}",
     ".wl-morph .wl-glint{background:linear-gradient(90deg,#fff,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;animation:none;mix-blend-mode:screen;opacity:0}",
     "@keyframes wlSheen{from{background-position:120% 0}to{background-position:-130% 0}}",
@@ -152,7 +152,13 @@
     show(0);
 
     // the liquid word animation
-    function set(span, w) { span.textContent = w.t; span.style.fontFamily = w.f ? '"' + w.f + '", var(--font-display)' : ""; }
+    // Indian scripts have tall marks above and below the letters: give them room, and shrink any word that's wider than the screen
+    function set(span, w) {
+      span.textContent = w.t; span.style.fontFamily = w.f ? '"' + w.f + '", var(--font-display)' : "";
+      span.style.fontSize = w.f ? "0.8em" : "";
+      var max = window.innerWidth * 0.9, wide = span.scrollWidth;
+      if (wide > max) span.style.fontSize = (parseFloat(getComputedStyle(span).fontSize) * max / wide).toFixed(1) + "px";
+    }
     function reveal() { sub.classList.add("on"); n1.style.visibility = "visible"; }
     if (REDUCED) { set(a, WORDS[0]); b.textContent = ""; reveal(); return; }
     var idx = 0, HOLD = 900, MORPH = 1000, t0 = null, phase = "hold";
