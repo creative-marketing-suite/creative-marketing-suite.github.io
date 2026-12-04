@@ -81,7 +81,7 @@
       if (r && r.ok) {
         me = { email: r.user.email, name: r.user.name, photo: r.user.photo, session: r.session };
         save(KEY, me); users = r.users || []; save(USERS, users);
-        hideGate(); paint();
+        hideGate(); paint(); getTicket();
         if (window.cmsWelcome && !localStorage.getItem("cms-welcomed-" + me.email)) window.cmsWelcome(me, users);
         else say((r.first ? "Welcome to the suite, " : "Welcome back, ") + first(me.name) + "!");
       } else if (r && r.error === "denied") {
@@ -173,6 +173,23 @@
     window.suite._tracked = true;
   }
 
+  // ---------- sign-on handover to CPE Studio / Rebrand Studio ----------
+  // The launcher keeps a fresh one-time pass ready, so opening those tools needs no second sign-in.
+  var SSO_SITE = /^https:\/\/cpe-studio\.pages\.dev(\/|$)/i, TICKET = null, fetching = false;
+  function getTicket() {
+    if (!me || fetching) return; fetching = true;
+    call({ type: "ticket", email: me.email, session: me.session }).then(function (r) {
+      if (r && r.ok && r.ticket) TICKET = { t: r.ticket, until: Date.now() + Math.max(30, (r.expires || 180) - 30) * 1000 };
+    }).catch(function () {}).then(function () { fetching = false; });
+  }
+  window.cmsSSO = function (id, url) {
+    if (!me || !SSO_SITE.test(url)) return url;
+    if (!TICKET || Date.now() > TICKET.until) { getTicket(); return url; }   // no pass yet: the tool asks as usual
+    var t = TICKET.t; TICKET = null; getTicket();                            // each pass is used once
+    return url.split("#")[0] + "#sso=" + t;
+  };
+  setInterval(function () { if (me && (!TICKET || Date.now() > TICKET.until - 20000)) getTicket(); }, 30000);
+
   // ---------- start ----------
   wrapRun();
   function start() {
@@ -182,7 +199,7 @@
     function welcome() { if (!welcomed && me && window.cmsWelcome) { welcomed = true; window.cmsWelcome(me, users); } }   // once only; it remembers
     setTimeout(welcome, 2500);   // don't wait forever if the network is slow
     call({ type: "hello", email: me.email, session: me.session }).then(function (r) {
-      if (r && r.ok) { users = r.users || users; save(USERS, users); paint(); welcome(); }
+      if (r && r.ok) { users = r.users || users; save(USERS, users); paint(); welcome(); getTicket(); }
       else if (r && r.error === "signin") { me = null; save(KEY, null); paint(); showGate("Please sign in again."); }
     }).catch(function () {});   // offline: keep working with what we have
   }
