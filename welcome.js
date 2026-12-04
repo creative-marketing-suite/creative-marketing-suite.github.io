@@ -90,7 +90,7 @@
 
     // 2: every tool, one place
     var s2 = panel(svg('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),
-      "Every tool.\nOne place.", "CPE Studio, Rebrand Studio, Video Finder and the AI tools, all a click away. You've signed in once, that's it.");
+      "Every tool.\nOne place.", "CPE Studio, Rebrand Studio, Source Finder and the AI tools, all a click away. You've signed in once, that's it.");
     var row = el("div", "wl-row"); s2.querySelector(".wl-inner").insertBefore(row, s2.querySelector(".wl-next"));
     if (window.suite && window.suite.state) window.suite.state().then(function (s) {
       (s.apps || []).slice(0, 6).forEach(function (ap, k) {
