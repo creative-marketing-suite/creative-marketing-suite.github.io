@@ -33,11 +33,11 @@
     box.appendChild(el("h2", "", "Add " + o.name + " to Chrome"));
     box.appendChild(el("p", "xg-sub", "About a minute, only once. Keep this open: it ticks itself when Chrome has it."));
     if (o.video) {   // a short clip that shows every step, for people who'd rather watch
-      var wb = el("button", "xg-watch", "\u25B6  Watch how (30 sec)"); wb.type = "button"; box.appendChild(wb);
+      var wb = el("button", "xg-watch", "\u25B6  Watch how (20 sec)"); wb.type = "button"; box.appendChild(wb);
       wb.addEventListener("click", function () {
         var v = box.querySelector(".xg-video");
-        if (v) { v.remove(); wb.textContent = "\u25B6  Watch how (30 sec)"; return; }
-        if (/^https:/.test(o.video)) { v = document.createElement("iframe"); v.className = "xg-video"; v.src = o.video; v.allow = "autoplay; fullscreen"; v.style.aspectRatio = "16 / 9"; v.style.height = "auto"; v.title = "How to install " + o.name; }
+        if (v) { v.remove(); wb.textContent = "\u25B6  Watch how (20 sec)"; return; }
+        if (/\.html$/.test(o.video) || /^https:/.test(o.video)) { v = document.createElement("iframe"); v.className = "xg-video"; v.src = o.video; v.allow = "autoplay; fullscreen"; v.style.aspectRatio = "16 / 9"; v.style.height = "auto"; v.title = "How to install " + o.name; }
         else { v = document.createElement("video"); v.className = "xg-video"; v.src = o.video; v.controls = true; v.autoplay = true; v.muted = true; v.playsInline = true; }
         box.insertBefore(v, wb.nextSibling); wb.textContent = "Hide the video";
       });
@@ -48,7 +48,7 @@
     var dl = el("button", "mini go", "Download " + o.name); dl.type = "button";
     dl.addEventListener("click", function () { if (o.zip) window.location.href = o.zip; dl.textContent = "Downloading… check your Downloads"; });
     step("Download it", "Saves one file to your Downloads folder.", dl);
-    step("Open the file", "Double-click it in Downloads. A folder called " + (o.folderName || "VideoFinderAgent") + " appears. Move that folder to Documents, so it doesn't get cleaned up later.");
+    step("Unzip it", "Double-click the file in Downloads. It unzips into a folder called " + (o.folderName || "VideoFinderAgent") + ".");
     var cp = el("button", "mini go", "Copy the Extensions address"); cp.type = "button";
     cp.addEventListener("click", function () {
       var t = "chrome://extensions";
@@ -57,7 +57,7 @@
     step("Open Chrome's Extensions page", "Chrome doesn't let websites open this page, so copy the address and paste it into a new tab.", cp);
     var shot = el("div", "xg-shot"); shot.appendChild(document.createTextNode("Developer mode")); shot.appendChild(el("i", "xg-tog"));
     step("Turn on Developer mode", "It's the switch at the top right of that page.", shot);
-    step("Drag the folder onto that page", "Drag the " + (o.folderName || "VideoFinderAgent") + " folder from Documents and drop it anywhere on the Extensions page. (Or click Load unpacked and pick it.)");
+    step("Drag the folder onto that page", "Drag the " + (o.folderName || "VideoFinderAgent") + " folder from Downloads and drop it anywhere on the Extensions page. Leave that folder where it is afterwards.");
 
     var status = el("div", "xg-status"); status.appendChild(el("i", "xg-dot")); var stx = el("span", "", "Waiting for Chrome to add it…"); status.appendChild(stx); box.appendChild(status);
     var foot = el("div", "xg-foot");
