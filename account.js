@@ -6,6 +6,7 @@
   var API = "https://script.google.com/macros/s/AKfycbyp4QaHrvebxdwWMLOX2YAUxtACn4CsLv0ZR2kFGsK1t5bKlqk3W1fV3VxTfR-Wq4_Vcg/exec";
   var KEY = "cms-account", USERS = "cms-users";
   var ALLOWED = /@(sharechat\.co|mohallatech\.co)$/i;
+  var HIDDEN = ["vishnusunilwork@gmail.com"];
   function load(k, f) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? f : v; } catch (e) { return f; } }
   function save(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
@@ -133,10 +134,12 @@
       box.appendChild(el("ul"));
       var hint = side.querySelector(".hint"); side.insertBefore(box, hint || null);
     }
+    // the owner's personal Gmail can sign in but isn't listed (unless that's who is signed in)
+    var shown = users.filter(function (u) { var e = String(u.email).toLowerCase(); return HIDDEN.indexOf(e) < 0 || e === me.email; });
     box.querySelector("summary").textContent = "Activated users";
-    var n = el("span", "n", String(users.length)); box.querySelector("summary").appendChild(n);
+    var n = el("span", "n", String(shown.length)); box.querySelector("summary").appendChild(n);
     var ul = box.querySelector("ul"); ul.textContent = "";
-    users.forEach(function (u) {
+    shown.forEach(function (u) {
       var li = el("li"); li.title = u.email + (u.since ? " · since " + u.since : "");
       li.appendChild(avatar(u));
       var t = el("div"); t.appendChild(el("b", "", u.name + (String(u.email).toLowerCase() === me.email ? " (you)" : "")));
