@@ -11,6 +11,20 @@ var state = { tab: "all", q: "" }, HIDE_SETTINGS = false, LIST_VERSION = "", WEB
 var pins = {};
 var main = document.getElementById("main"), nav = document.getElementById("nav"), toast = document.getElementById("toast"), q = document.getElementById("q"), tt;
 
+// Year label the way Adobe names releases: from October the coming year's edition is out.
+var EDITION = (function () { var d = new Date(); return String(d.getMonth() >= 9 ? d.getFullYear() + 1 : d.getFullYear()); })();
+// "Updated today", "Updated 3 days ago" ... from a YYYY-MM-DD date
+function since(day) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(day || ""); if (!m) return "";
+  var then = new Date(+m[1], +m[2] - 1, +m[3]), now = new Date(); now.setHours(0, 0, 0, 0);
+  var n = Math.round((now - then) / 86400000);
+  if (n <= 0) return "Updated today";
+  if (n === 1) return "Updated yesterday";
+  if (n < 14) return "Updated " + n + " days ago";
+  if (n < 60) return "Updated " + Math.round(n / 7) + " weeks ago";
+  if (n < 365) return "Updated " + Math.round(n / 30) + " months ago";
+  return "Updated over a year ago";
+}
 function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
 function say(m) { toast.textContent = m; toast.hidden = false; clearTimeout(tt); tt = setTimeout(function () { toast.hidden = true; }, 7000); }
 var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
@@ -42,13 +56,13 @@ function showVersion() {
   var v = document.getElementById("ver");
   if (!v) { v = el("div", "ver"); v.id = "ver"; side.appendChild(v); }
   var web = VERSION === "web";
-  var me = web ? "Web app" + (WEB_VERSION ? " v" + WEB_VERSION : "") : "Desktop app v" + VERSION;
+  var me = (web ? "Web app " : "Desktop app ") + EDITION + ((web ? WEB_VERSION : VERSION) ? " \u00b7 v" + (web ? WEB_VERSION : VERSION) : "");
   var fresh = web ? (WEB_LATEST && WEB_VERSION && WEB_LATEST !== WEB_VERSION ? "v" + WEB_LATEST + " ready, reopen the app" : "latest") : (!UPDATE ? "latest" : "v" + UPDATE.latest + " available");
   v.textContent = me + " \u00b7 " + fresh + (LIST_VERSION ? " \u00b7 Tools list " + LIST_VERSION : "");
   v.title = "Tell this to whoever looks after the suite if something seems out of date.";
   // the same, small, under the name at the top, so it's always visible
   var sub = document.querySelector(".brand span");
-  if (sub) sub.textContent = "ShareChat" + ((web ? WEB_VERSION : VERSION) ? " \u00b7 v" + (web ? WEB_VERSION : VERSION) : "");
+  if (sub) sub.textContent = "ShareChat " + EDITION + ((web ? WEB_VERSION : VERSION) ? " \u00b7 v" + (web ? WEB_VERSION : VERSION) : "");
 }
 function setApps(list) { if (list) { APPS = list; renderNav(); render(); } }
 function flagged() { return APPS.filter(function (a) { return a.badge; }); }
@@ -93,8 +107,12 @@ function card(app) {
   else if (app.icon) { tile.style.setProperty("--h", app.hue || "#55607a"); tile.innerHTML = '<svg viewBox="0 0 24 24">' + app.icon + '</svg>'; }
   else { tile.style.setProperty("--h", app.hue || "#55607a"); tile.textContent = app.mark || app.name.slice(0, 2); tile.classList.add("letters"); }
   var titles = el("div", "titles"); titles.appendChild(el("h3", "", app.name));
-  var vt = app.version ? (/^\d+(\.\d+)*$/.test(app.version) ? "v" + app.version : app.version) : (app.actions[0] && app.actions[0].kind === "web" ? "Live version" : "");
-  if (vt) titles.appendChild(el("span", "tver", vt));
+  var ver = app.version && !/\d{4}$/.test(app.version) ? (/^\d+(\.\d+)*$/.test(app.version) ? "v" + app.version : app.version) : "";
+  var parts = [EDITION];
+  if (ver) parts.push(ver);
+  var ago = since(app.updated);
+  if (ago) parts.push(ago); else if (!ver && app.actions[0] && app.actions[0].kind === "web") parts.push("Live");
+  titles.appendChild(el("span", "tver", parts.join(" \u00b7 ")));
   head.appendChild(tile); head.appendChild(titles); c.appendChild(head);
   c.appendChild(el("p", "desc", app.desc));
   if (app.badge) {
