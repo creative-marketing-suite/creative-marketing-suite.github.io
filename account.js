@@ -81,7 +81,9 @@
       if (r && r.ok) {
         me = { email: r.user.email, name: r.user.name, photo: r.user.photo, session: r.session };
         save(KEY, me); users = r.users || []; save(USERS, users);
-        hideGate(); paint(); say((r.first ? "Welcome to the suite, " : "Welcome back, ") + first(me.name) + "!");
+        hideGate(); paint();
+        if (window.cmsWelcome && !localStorage.getItem("cms-welcomed-" + me.email)) window.cmsWelcome(me, users);
+        else say((r.first ? "Welcome to the suite, " : "Welcome back, ") + first(me.name) + "!");
       } else if (r && r.error === "denied") {
         msg.textContent = (r.email || "That account") + " can't sign in here. Use your @sharechat.co or @mohallatech.co Google account.";
         try { google.accounts.id.disableAutoSelect(); } catch (e) {}
@@ -176,6 +178,7 @@
   function start() {
     if (!me || !ALLOWED.test(me.email) && me.email !== "vishnusunilwork@gmail.com") { me = null; save(KEY, null); showGate(""); return; }
     paint();
+    if (window.cmsWelcome) window.cmsWelcome(me, users);   // once only; it remembers
     call({ type: "hello", email: me.email, session: me.session }).then(function (r) {
       if (r && r.ok) { users = r.users || users; save(USERS, users); paint(); }
       else if (r && r.error === "signin") { me = null; save(KEY, null); paint(); showGate("Please sign in again."); }
