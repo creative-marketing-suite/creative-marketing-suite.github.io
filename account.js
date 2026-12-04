@@ -41,12 +41,22 @@
       box.appendChild(el("p", "", "Sign in once with your ShareChat or Mohalla Tech Google account. After that every tool opens straight away."));
       var b = el("div", "gate-btn"); b.id = "gate-btn"; box.appendChild(b);
       box.appendChild(el("p", "gate-msg")).setAttribute("role", "status");
+      var retry = el("button", "mini gate-retry", "Try a different account"); retry.type = "button"; retry.hidden = true;
+      retry.addEventListener("click", function () {
+        var bad = retry.getAttribute("data-email") || "";
+        retry.hidden = true;
+        try { google.accounts.id.disableAutoSelect(); } catch (e) {}
+        var again = function () { drawButton(); gate.querySelector(".gate-msg").textContent = "Now click the Google button and choose your @sharechat.co or @mohallatech.co account."; };
+        try { if (bad) google.accounts.id.revoke(bad, again); else again(); } catch (e) { again(); }
+      });
+      box.appendChild(retry);
       box.appendChild(el("p", "gate-small", "Only @sharechat.co and @mohallatech.co accounts can sign in. Wrong account? Click the small arrow on the Google button to pick another one."));
       gate.appendChild(box); document.body.appendChild(gate);
       loadGoogle();
     }
     gate.hidden = false;
     gate.querySelector(".gate-msg").textContent = msg || "";
+    gate.querySelector(".gate-retry").hidden = true;
   }
   function hideGate() { if (gate) gate.hidden = true; document.documentElement.classList.remove("locked"); }
   var gsiLoading = false;
@@ -74,6 +84,7 @@
       } else if (r && r.error === "denied") {
         msg.textContent = (r.email || "That account") + " can't sign in here. Use your @sharechat.co or @mohallatech.co Google account.";
         try { google.accounts.id.disableAutoSelect(); } catch (e) {}
+        var rb = gate.querySelector(".gate-retry"); rb.setAttribute("data-email", r.email || ""); rb.hidden = false; rb.focus();
       } else msg.textContent = (r && r.error) || "Sign-in didn't go through. Please try again.";
     }).catch(function () { msg.textContent = "Couldn't reach the suite's server. Check your internet connection and try again."; });
   }

@@ -11,6 +11,8 @@ html.locked .shell { filter: blur(6px); pointer-events: none; user-select: none;
 .gate-btn { min-height: 44px; display: flex; justify-content: center; margin-bottom: 14px; color-scheme: light; }
 .gate-btn iframe { color-scheme: normal; border-radius: 999px; }
 .gate-msg { min-height: 20px; color: var(--warn) !important; font-weight: 500; }
+.gate-retry { margin: -4px auto 16px; display: inline-flex; align-items: center; height: 32px; padding: 0 14px; }
+.gate-retry[hidden] { display: none; }
 .gate-small { font-size: 12.5px !important; margin: 0 !important; }
 
 .av { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
