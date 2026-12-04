@@ -67,6 +67,7 @@
     return APPS.map(function (a) {
       var o = { id: a.id, name: a.name, desc: a.desc, group: a.group };
       ["mark", "keys", "note", "hue", "img", "icon", "how", "version"].forEach(function (k) { if (a[k] !== undefined) o[k] = a[k]; });
+      if (/^\d{4}-\d{2}-\d{2}/.test(a.updated || "")) o.updated = a.updated.slice(0, 10);
       o.actions = a.actions.map(function (x) {
         var v = { label: x.label, kind: x.kind, off: x.off };
         if (INLINE && !x.off && (x.kind === "web" || x.kind === "link")) v.href = x.url;   // plain links work everywhere
@@ -110,7 +111,7 @@
   // Tools on sites that allow it can be checked for changes automatically.
   // Chrome extensions: is it installed, and which version is in its folder right now?
   var EXT = {}, LISTV = "";
-  var WEB_VERSION = "3.3.0", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
+  var WEB_VERSION = "3.4.0", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
   function probeExtensions(list) {
     var ids = []; (list || []).forEach(function (a) { if (a && a.kind === "extension" && isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId)) ids.push(a.extId); });
     return Promise.all(ids.map(function (id) {

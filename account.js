@@ -140,10 +140,9 @@
     var n = el("span", "n", String(shown.length)); box.querySelector("summary").appendChild(n);
     var ul = box.querySelector("ul"); ul.textContent = "";
     shown.forEach(function (u) {
-      var li = el("li"); li.title = u.email + (u.since ? " · since " + u.since : "");
+      var li = el("li"); li.title = u.email;
       li.appendChild(avatar(u));
       var t = el("div"); t.appendChild(el("b", "", u.name + (String(u.email).toLowerCase() === me.email ? " (you)" : "")));
-      t.appendChild(el("span", "", u.since ? "Since " + u.since : String(u.email).split("@")[1] || ""));
       li.appendChild(t); ul.appendChild(li);
     });
   }
