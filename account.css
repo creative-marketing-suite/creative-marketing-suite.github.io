@@ -8,7 +8,8 @@ html.locked .shell { filter: blur(6px); pointer-events: none; user-select: none;
 .gate-box .logo { margin: 0 auto 16px; width: 48px; height: 48px; padding: 10px; border-radius: 14px; }
 .gate-box h2 { margin: 0 0 8px; font: 700 23px var(--font-display); letter-spacing: -0.01em; }
 .gate-box p { margin: 0 0 18px; color: var(--muted); font-size: 14.5px; }
-.gate-btn { min-height: 44px; display: flex; justify-content: center; margin-bottom: 14px; }
+.gate-btn { min-height: 44px; display: flex; justify-content: center; margin-bottom: 14px; color-scheme: light; }
+.gate-btn iframe { color-scheme: normal; border-radius: 999px; }
 .gate-msg { min-height: 20px; color: var(--warn) !important; font-weight: 500; }
 .gate-small { font-size: 12.5px !important; margin: 0 !important; }
 

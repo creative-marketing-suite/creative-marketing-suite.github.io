@@ -41,7 +41,7 @@
       box.appendChild(el("p", "", "Sign in once with your ShareChat or Mohalla Tech Google account. After that every tool opens straight away."));
       var b = el("div", "gate-btn"); b.id = "gate-btn"; box.appendChild(b);
       box.appendChild(el("p", "gate-msg")).setAttribute("role", "status");
-      box.appendChild(el("p", "gate-small", "Only @sharechat.co and @mohallatech.co accounts can sign in."));
+      box.appendChild(el("p", "gate-small", "Only @sharechat.co and @mohallatech.co accounts can sign in. Wrong account? Click the small arrow on the Google button to pick another one."));
       gate.appendChild(box); document.body.appendChild(gate);
       loadGoogle();
     }
