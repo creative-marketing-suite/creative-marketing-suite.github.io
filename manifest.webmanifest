@@ -1,6 +1,6 @@
 {
-  "name": "Suite",
-  "short_name": "Suite",
+  "name": "Creative Marketing Suite - ShareChat",
+  "short_name": "Marketing Suite",
   "description": "One launcher for the creative marketing team's tools.",
   "start_url": "./",
   "scope": "./",
