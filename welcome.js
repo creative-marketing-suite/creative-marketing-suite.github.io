@@ -65,7 +65,10 @@
 
   function start(me, users) {
     if (!me || !me.email) return;
-    try { if (localStorage.getItem(key(me.email))) return; localStorage.setItem(key(me.email), String(Date.now())); } catch (e) { return; }
+    // ?welcome in the address replays it (for checking how it looks); otherwise it shows only once
+    var replay = /(^|[?&#])welcome\b/.test(location.search.slice(1) + "&" + location.hash.slice(1));
+    if (replay) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
+    try { if (!replay && localStorage.getItem(key(me.email))) return; localStorage.setItem(key(me.email), String(Date.now())); } catch (e) { if (!replay) return; }
     if (!document.getElementById("wl-css")) {
       var st = el("style"); st.id = "wl-css"; st.textContent = CSS; document.head.appendChild(st);
       var fl = el("link"); fl.rel = "stylesheet"; fl.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@700&family=Noto+Sans+Tamil:wght@700&family=Noto+Sans+Telugu:wght@700&family=Noto+Sans+Kannada:wght@700&family=Noto+Sans+Malayalam:wght@700&family=Noto+Sans+Bengali:wght@700&display=swap";
