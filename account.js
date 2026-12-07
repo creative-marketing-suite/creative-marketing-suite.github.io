@@ -154,9 +154,9 @@
   function wrapRun() {
     if (!window.suite || window.suite._tracked) return;
     var run = window.suite.run;
-    window.suite.run = function (id, n) {
+    window.suite.run = function (id, n, opt) {
       if (!me) { showGate(""); return Promise.resolve({ ok: true }); }
-      return run(id, n).then(function (res) {
+      return run(id, n, opt).then(function (res) {
         if (res && res.ok !== false) {
           window.suite.state().then(function (s) {
             var a = (s.apps || []).filter(function (x) { return x.id === id; })[0];
