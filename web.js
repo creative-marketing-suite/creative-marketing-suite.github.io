@@ -112,7 +112,7 @@
   // Tools on sites that allow it can be checked for changes automatically.
   // Chrome extensions: is it installed, and which version is in its folder right now?
   var EXT = {}, LISTV = "";
-  var WEB_VERSION = "3.7.4", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
+  var WEB_VERSION = "3.7.5", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
   function probeExtensions(list) {
     var ids = []; (list || []).forEach(function (a) { if (a && a.kind === "extension" && isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId)) ids.push(a.extId); });
     return Promise.all(ids.map(function (id) {
@@ -179,6 +179,19 @@
     if (opt && opt.tab && x && !x.off) {   // "Open in a tab": a normal browser tab instead of the tool's own window
       var tu = x.kind === "web" || x.kind === "link" ? (window.cmsSSO ? window.cmsSSO(a.id, x.url) : x.url)
         : (x.kind === "extension" && x.extId && EXT.hasOwnProperty(x.extId) ? "chrome-extension://" + x.extId + "/app.html" : "");
+      if (tu && x.kind === "extension" && window.chrome && chrome.runtime && chrome.runtime.sendMessage) {
+        // Source Finder 11.11+ opens its own page as a normal browser tab when the launcher asks; older versions fall back to a window
+        return new Promise(function (done) {
+          var fell = false, fallback = function () { if (fell) return; fell = true; window.open(tu, "_blank"); done({ ok: true }); };
+          var t = setTimeout(fallback, 1500);
+          try {
+            chrome.runtime.sendMessage(x.extId, { type: "openTab" }, function (r) {
+              clearTimeout(t);
+              if (chrome.runtime.lastError || !r || !r.ok) fallback(); else if (!fell) { fell = true; done({ ok: true }); }
+            });
+          } catch (e) { clearTimeout(t); fallback(); }
+        });
+      }
       if (tu) { window.open(tu, "_blank"); return Promise.resolve({ ok: true }); }
     }
     if (!x || x.off) return Promise.resolve({ ok: false, message: "That cannot be opened from the web version." });
