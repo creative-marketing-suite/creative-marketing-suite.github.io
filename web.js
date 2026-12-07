@@ -112,7 +112,7 @@
   // Tools on sites that allow it can be checked for changes automatically.
   // Chrome extensions: is it installed, and which version is in its folder right now?
   var EXT = {}, LISTV = "";
-  var WEB_VERSION = "3.7.2", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
+  var WEB_VERSION = "3.7.3", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
   function probeExtensions(list) {
     var ids = []; (list || []).forEach(function (a) { if (a && a.kind === "extension" && isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId)) ids.push(a.extId); });
     return Promise.all(ids.map(function (id) {
@@ -174,8 +174,13 @@
   }
   // Closing the launcher while tools are open: ask first, so it can keep track of them
   window.addEventListener("beforeunload", function (e) { if (anyOpen()) { e.preventDefault(); e.returnValue = ""; } });
-  function run(id, n) {
+  function run(id, n, opt) {
     var a = APPS.filter(function (x) { return x.id === id; })[0], x = a && a.actions[n || 0];
+    if (opt && opt.tab && x && !x.off) {   // "Open in a tab": a normal browser tab instead of the tool's own window
+      var tu = x.kind === "web" || x.kind === "link" ? (window.cmsSSO ? window.cmsSSO(a.id, x.url) : x.url)
+        : (x.kind === "extension" && x.extId && EXT.hasOwnProperty(x.extId) ? "chrome-extension://" + x.extId + "/app.html" : "");
+      if (tu) { window.open(tu, "_blank"); return Promise.resolve({ ok: true }); }
+    }
     if (!x || x.off) return Promise.resolve({ ok: false, message: "That cannot be opened from the web version." });
     if (x.kind === "web" || x.kind === "link") { var m = openTool(window.cmsSSO ? window.cmsSSO(a.id, x.url) : x.url, a.id + "-" + (n || 0)); return Promise.resolve(m ? { ok: true, message: m } : { ok: true }); }
     if (x.kind === "copy") { return navigator.clipboard.writeText(x.text).then(function () { return { ok: true, message: "Copied." }; }, function () { return { ok: false, message: "Could not copy." }; }); }
