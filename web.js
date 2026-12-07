@@ -112,7 +112,7 @@
   // Tools on sites that allow it can be checked for changes automatically.
   // Chrome extensions: is it installed, and which version is in its folder right now?
   var EXT = {}, LISTV = "";
-  var WEB_VERSION = "3.7.3", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
+  var WEB_VERSION = "3.7.4", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
   function probeExtensions(list) {
     var ids = []; (list || []).forEach(function (a) { if (a && a.kind === "extension" && isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId)) ids.push(a.extId); });
     return Promise.all(ids.map(function (id) {
@@ -228,6 +228,11 @@
     state: function () { return APPS.length ? Promise.resolve(state()) : refresh().then(function (s) { return s || state(); }); },
     refresh: refresh,
     run: run,
+    tabUrl: function (id) {   // address for "Open in a tab" (a real link, so it opens in the person's main browser window)
+      var a = APPS.filter(function (x) { return x.id === id; })[0], x = a && a.actions[0];
+      if (!x || x.off || (x.kind !== "web" && x.kind !== "link")) return "";
+      return window.cmsSSO ? window.cmsSSO(a.id, x.url) : x.url;
+    },
     ack: function (id) { ack(id); return Promise.resolve(decorated()); },
     ackNews: function () { if (NEWS) { seen.news = NEWS.id; save("cms-seen", seen); } return Promise.resolve(); },
     download: function (id) {
