@@ -134,7 +134,20 @@ function card(app) {
   }
   var foot = el("div", "foot");
   foot.appendChild(el("span", app.note ? "status need" : "status", app.note || "Ready"));
-  foot.appendChild(runButton(app, 0, "open"));
+  var x0 = app.actions[0], go = el("div", "go");
+  // web app only: a plain link that opens the tool as a normal browser tab (handy with few tabs open);
+  // the Open button keeps opening it in its own window, easy to find among many tabs
+  if (PLATFORM === "web" && x0 && !x0.off && (x0.kind === "web" || x0.kind === "link" || (x0.kind === "extension" && x0.label === "Open"))) {
+    var tl = el("a", "tablink", "Open in a tab"); tl.href = "#"; tl.setAttribute("aria-label", "Open " + app.name + " in a browser tab");
+    tl.addEventListener("click", function (e) {
+      e.preventDefault();
+      window.suite.run(app.id, 0, { tab: true }).then(function (r) { if (r && r.message) say(r.message); });
+      if (app.badge && x0.kind === "web") window.suite.ack(app.id).then(setApps);
+    });
+    go.appendChild(tl);
+  }
+  go.appendChild(runButton(app, 0, "open"));
+  foot.appendChild(go);
   c.appendChild(foot);
   if (app.actions.length > 1) {
     var more = el("div", "more");
