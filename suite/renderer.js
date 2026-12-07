@@ -138,10 +138,14 @@ function card(app) {
   // web app only: a plain link that opens the tool as a normal browser tab (handy with few tabs open);
   // the Open button keeps opening it in its own window, easy to find among many tabs
   if (PLATFORM === "web" && x0 && !x0.off && (x0.kind === "web" || x0.kind === "link" || (x0.kind === "extension" && x0.label === "Open"))) {
-    var tl = el("a", "tablink", "Open in a tab"); tl.href = "#"; tl.setAttribute("aria-label", "Open " + app.name + " in a browser tab");
+    var tl = el("a", "tablink", "Open in a tab"); tl.target = "_blank"; tl.rel = "noopener";
+    tl.href = (window.suite.tabUrl && window.suite.tabUrl(app.id)) || "#";
+    tl.setAttribute("aria-label", "Open " + app.name + " in a browser tab");
     tl.addEventListener("click", function (e) {
-      e.preventDefault();
-      window.suite.run(app.id, 0, { tab: true }).then(function (r) { if (r && r.message) say(r.message); });
+      // a real link opens in the main browser window as a normal tab, even from the installed app window
+      var u = window.suite.tabUrl && window.suite.tabUrl(app.id);
+      if (u) tl.href = u;   // fresh sign-in pass for CPE and Rebrand Studio
+      else { e.preventDefault(); window.suite.run(app.id, 0, { tab: true }).then(function (r) { if (r && r.message) say(r.message); }); }
       if (app.badge && x0.kind === "web") window.suite.ack(app.id).then(setApps);
     });
     go.appendChild(tl);
