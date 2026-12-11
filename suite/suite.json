@@ -59,8 +59,8 @@
       "kind": "web",
       "watch": true,
       "updated": "2026-12-11",
-      "notes": "DAU stickers: in videos that keep their own endslate, the sticker now stops just before that endslate (Auto), or set the end by hand — ⏱ End here, one-frame nudges, Use for all.",
-      "version": "11 Dec 2026"
+      "notes": "Updating no longer clears your work: DAU and Resize videos, cuts, sticker ends and categories come back after “Update now”. Also: DAU sticker stops just before the video's own endslate (Auto) or at a time you set.",
+      "version": "11 Dec 2026 · 15:00"
     },
     {
       "name": "Rebrand Studio",
