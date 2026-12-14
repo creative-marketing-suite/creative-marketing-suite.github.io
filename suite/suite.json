@@ -59,9 +59,9 @@
       "id": "cpe",
       "kind": "web",
       "watch": true,
-      "updated": "2026-12-11",
-      "notes": "Updating no longer clears your work: DAU and Resize videos, cuts, sticker ends and categories come back after “Update now”. Also: DAU sticker stops just before the video's own endslate (Auto) or at a time you set.",
-      "version": "11 Dec 2026 · 15:00"
+      "updated": "2026-12-14",
+      "notes": "Banner › 5 · Swap brand: drop finished banners, mark the old logo once — CPE finds it in every size and puts the new brand's logo in (colours and app name too). Export › 🔁 Also for another brand.",
+      "version": "14 Dec 2026"
     },
     {
       "name": "Rebrand Studio",
