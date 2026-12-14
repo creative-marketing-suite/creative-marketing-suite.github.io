@@ -60,8 +60,8 @@
       "kind": "web",
       "watch": true,
       "updated": "2026-12-14",
-      "notes": "Banner › 5 · Swap brand: drop folders → done. The old logo now disappears cleanly (no box or smudge on plain or gradient backgrounds) and the new logo keeps the old one's side and size. CPE swaps every known logo by itself; a new old logo is boxed once on one banner, then it's remembered for the whole team.",
-      "version": "14 Dec 19:00"
+      "notes": "Banner › 5 · Swap brand: drop folders → done. The old logo disappears cleanly, the new logo stays inside the old one's space (no overlap or cut-off text), and CPE picks the brand logo shaped most like the old one (wide or stacked). CPE swaps every known logo by itself; a new old logo is boxed once on one banner, then it's remembered for the whole team.",
+      "version": "14 Dec 20:00"
     },
     {
       "name": "Rebrand Studio",
