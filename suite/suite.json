@@ -1,5 +1,5 @@
 {
-  "listVersion": "2026.12.15.1",
+  "listVersion": "2026.12.15.2",
   "ui": {
     "api": 3
   },
@@ -268,6 +268,19 @@
       "url": "https://www.kapwing.com/",
       "note": "Needs Kapwing login",
       "id": "kapwing",
+      "kind": "web"
+    },
+    {
+      "name": "Suno",
+      "icon": "<path d=\"M9 18V6l10-2v12\"/><circle cx=\"6.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"16.5\" cy=\"16\" r=\"2.5\"/>",
+      "mark": "SU",
+      "hue": "linear-gradient(135deg,#d23f8f,#8a2a9c)",
+      "group": "ai",
+      "keys": "music song jingle audio bgm",
+      "desc": "AI music: make songs, jingles and background music.",
+      "url": "https://suno.com/",
+      "note": "Needs Suno login",
+      "id": "suno",
       "kind": "web"
     }
   ],
