@@ -1,5 +1,5 @@
 {
-  "listVersion": "2026.12.12.1",
+  "listVersion": "2026.12.15.1",
   "ui": {
     "api": 3
   },
@@ -242,6 +242,32 @@
       "url": "https://flow.google.com/",
       "note": "Uses your Google account",
       "id": "flow",
+      "kind": "web"
+    },
+    {
+      "name": "Sync",
+      "icon": "<circle cx=\"12\" cy=\"9\" r=\"4\"/><path d=\"M9.5 16.5c.8.7 1.6 1 2.5 1s1.7-.3 2.5-1M5 20c1.4-2.2 3.9-3.5 7-3.5s5.6 1.3 7 3.5\"/>",
+      "mark": "SY",
+      "hue": "linear-gradient(135deg,#6a5ae0,#3b3aa8)",
+      "group": "ai",
+      "keys": "sync.so lipsync lip sync dubbing",
+      "desc": "AI lip-sync: match a video's mouth movements to new audio.",
+      "url": "https://sync.so/",
+      "note": "Needs Sync login",
+      "id": "sync",
+      "kind": "web"
+    },
+    {
+      "name": "Kapwing",
+      "icon": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2.5\"/><path d=\"M3 15h18M8 15v4M13 15v4\"/><path d=\"M10 8.5l4 2-4 2z\"/>",
+      "mark": "KW",
+      "hue": "linear-gradient(135deg,#e0633a,#b8402a)",
+      "group": "ai",
+      "keys": "video editor subtitles resize",
+      "desc": "Online video editor with AI subtitles, resizing and trimming.",
+      "url": "https://www.kapwing.com/",
+      "note": "Needs Kapwing login",
+      "id": "kapwing",
       "kind": "web"
     }
   ],
