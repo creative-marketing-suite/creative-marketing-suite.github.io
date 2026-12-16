@@ -285,3 +285,13 @@ window.suite.storeGet("pins").then(function (p) {
   apply(s);
   return window.suite.refresh();
 }).then(apply);
+
+// Scrolling: pause the cards' hover lift/glow until scrolling stops, so cards passing under the mouse don't flicker
+(function () {
+  var t = 0, root = document.documentElement;
+  function onScroll() {
+    if (!t) root.classList.add("scrolling");
+    clearTimeout(t); t = setTimeout(function () { t = 0; root.classList.remove("scrolling"); }, 160);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true, capture: true });   // capture: also catches the inner scroll area
+})();
