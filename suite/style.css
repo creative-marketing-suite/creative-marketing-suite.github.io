@@ -22,12 +22,13 @@ body {
 }
 .fog { position: fixed; inset: -20%; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(38% 34% at 22% 28%, rgba(116,242,223,0.17), transparent 70%),
-    radial-gradient(42% 40% at 78% 18%, rgba(132,146,255,0.20), transparent 70%),
-    radial-gradient(50% 42% at 62% 82%, rgba(190,205,230,0.13), transparent 72%),
-    radial-gradient(36% 30% at 12% 88%, rgba(132,146,255,0.12), transparent 70%);
-  filter: blur(30px);
+    radial-gradient(42% 38% at 22% 28%, rgba(116,242,223,0.17), rgba(116,242,223,0.06) 45%, transparent 78%),
+    radial-gradient(46% 44% at 78% 18%, rgba(132,146,255,0.20), rgba(132,146,255,0.07) 45%, transparent 78%),
+    radial-gradient(54% 46% at 62% 82%, rgba(190,205,230,0.13), rgba(190,205,230,0.045) 45%, transparent 80%),
+    radial-gradient(40% 34% at 12% 88%, rgba(132,146,255,0.12), rgba(132,146,255,0.04) 45%, transparent 78%);
+  /* no blur filter: the soft gradients give the same look, and the animation only moves a finished layer (smooth scrolling) */
   animation: drift 38s ease-in-out infinite alternate;
+  will-change: transform; contain: strict;
 }
 @keyframes drift { to { transform: translate3d(4%, -3%, 0) scale(1.06); } }
 
@@ -88,9 +89,8 @@ kbd { font: 600 11.5px var(--font-body); padding: 2px 6px; border-radius: 5px; b
 .card {
   position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0;
   padding: 18px; border-radius: 16px;
-  background: linear-gradient(160deg, rgba(255,255,255,0.085), rgba(255,255,255,0.03));
+  background: linear-gradient(160deg, rgba(255,255,255,0.095), rgba(255,255,255,0.035)), rgba(12,17,27,0.55);
   border: 1px solid var(--edge);
-  -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 10px 30px rgba(0,0,0,0.28);
   transition: transform .2s ease, border-color .2s, box-shadow .2s;
   overflow: hidden;
