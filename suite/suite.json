@@ -1,5 +1,5 @@
 {
-  "listVersion": "2026.12.15.2",
+  "listVersion": "2026.12.16.1",
   "ui": {
     "api": 3
   },
@@ -281,6 +281,19 @@
       "url": "https://suno.com/",
       "note": "Needs Suno login",
       "id": "suno",
+      "kind": "web"
+    },
+    {
+      "name": "Sarvam AI",
+      "icon": "<path d=\"M4 6h9M8.5 4v2M6 6c.6 3 2.6 5.3 5 6.5M11 6c-.8 3.2-3 5.8-6 7.5\"/><path d=\"M13 20l4-9 4 9M14.5 17h5\"/>",
+      "mark": "SA",
+      "hue": "linear-gradient(135deg,#e2902b,#c2541f)",
+      "group": "ai",
+      "keys": "sarvam indian languages translate voice hindi tamil telugu",
+      "desc": "AI for Indian languages: translation, voice and chat.",
+      "url": "https://www.sarvam.ai/",
+      "note": "Needs Sarvam login",
+      "id": "sarvam",
       "kind": "web"
     }
   ],
