@@ -1,5 +1,5 @@
 {
-  "listVersion": "2026.12.16.1",
+  "listVersion": "2026.12.16.2",
   "ui": {
     "api": 3
   },
@@ -58,7 +58,7 @@
       "url": "https://cpe-studio.pages.dev",
       "id": "cpe",
       "kind": "web",
-      "watch": true,
+      "watch": false,
       "updated": "2026-12-14",
       "notes": "Banner › 5 · Swap brand: drop folders → done. The old logo disappears cleanly, the new logo stays inside the old one's space (no overlap or cut-off text), and CPE picks the brand logo shaped most like the old one (wide or stacked). CPE swaps every known logo by itself; a new old logo is boxed once on one banner, then it's remembered for the whole team.",
       "version": "14 Dec 20:00"
