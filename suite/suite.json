@@ -60,8 +60,8 @@
       "kind": "web",
       "watch": false,
       "updated": "2026-12-18",
-      "notes": "Faster, calmer start: opens straight in the dark look and shows 'Opening CPE Studio…' while loading; the Saves to menu is never cut off. Banner › 5 · Swap brand: drop folders → done. The old logo disappears cleanly, the new logo stays inside the old one's space (no overlap or cut-off text), and CPE picks the brand logo shaped most like the old one (wide or stacked). CPE swaps every known logo by itself; a new old logo is boxed once on one banner, then it's remembered for the whole team.",
-      "version": "18 Dec 15:30"
+      "notes": "DAU: videos that hit a 'Decoding error' are now read another way instead of failing. Faster, calmer start: opens straight in the dark look and shows 'Opening CPE Studio…' while loading; the Saves to menu is never cut off. Banner › 5 · Swap brand: drop folders → done. The old logo disappears cleanly, the new logo stays inside the old one's space (no overlap or cut-off text), and CPE picks the brand logo shaped most like the old one (wide or stacked). CPE swaps every known logo by itself; a new old logo is boxed once on one banner, then it's remembered for the whole team.",
+      "version": "18 Dec 16:20"
     },
     {
       "name": "Rebrand Studio",
