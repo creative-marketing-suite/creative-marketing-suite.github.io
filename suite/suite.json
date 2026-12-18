@@ -59,9 +59,9 @@
       "id": "cpe",
       "kind": "web",
       "watch": false,
-      "updated": "2026-12-14",
-      "notes": "Banner › 5 · Swap brand: drop folders → done. The old logo disappears cleanly, the new logo stays inside the old one's space (no overlap or cut-off text), and CPE picks the brand logo shaped most like the old one (wide or stacked). CPE swaps every known logo by itself; a new old logo is boxed once on one banner, then it's remembered for the whole team.",
-      "version": "14 Dec 20:00"
+      "updated": "2026-12-18",
+      "notes": "Faster, calmer start: opens straight in the dark look and shows 'Opening CPE Studio…' while loading; the Saves to menu is never cut off. Banner › 5 · Swap brand: drop folders → done. The old logo disappears cleanly, the new logo stays inside the old one's space (no overlap or cut-off text), and CPE picks the brand logo shaped most like the old one (wide or stacked). CPE swaps every known logo by itself; a new old logo is boxed once on one banner, then it's remembered for the whole team.",
+      "version": "18 Dec 15:10"
     },
     {
       "name": "Rebrand Studio",
