@@ -40,7 +40,7 @@
     steps = el("div", "ic-steps"); steps.hidden = true; tx.appendChild(steps); card.appendChild(tx);
     var acts = el("div", "ic-acts");
     var later = el("button", "ic-link", "Not now"); later.type = "button";
-    var watch = el("button", "ic-btn", "Watch how \u00b7 20 sec"); watch.type = "button";
+    var watch = el("button", "ic-btn", "Watch how \u00b7 " + (window.cmsInvite ? "25" : "20") + " sec"); watch.type = "button";
     var go = el("button", "ic-btn go", "Install now"); go.type = "button";
     acts.appendChild(later); acts.appendChild(watch); acts.appendChild(go); card.appendChild(acts);
     later.addEventListener("click", function () { if (!PREVIEW) { try { localStorage.setItem(SNOOZE, String(Date.now() + WEEK)); } catch (e) {} } card.hidden = true; });
@@ -65,7 +65,7 @@
     var w = el("div", "ic-wrap"); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "How to install the launcher");
     var box = el("div", "ic-box");
     var f = document.createElement("iframe"); f.src = "guides/install-demo.html" + (window.cmsInvite ? "?invite=1" : ""); f.title = "How to install the launcher"; box.appendChild(f);
-    var foot = el("div", "ic-foot"); foot.appendChild(el("span", "", "Takes 20 seconds, once."));
+    var foot = el("div", "ic-foot"); foot.appendChild(el("span", "", "Takes " + (window.cmsInvite ? "25" : "20") + " seconds, once."));
     var close = el("button", "ic-btn", "Close"); close.type = "button";
     var go = el("button", "ic-btn go", "Install now"); go.type = "button";
     var s = window.cmsInstall && window.cmsInstall.state(); if (!PREVIEW && (!s || (!s.canPrompt && !s.safari) || s.installed)) go.hidden = true;
