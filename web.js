@@ -112,7 +112,7 @@
   // Tools on sites that allow it can be checked for changes automatically.
   // Chrome extensions: is it installed, and which version is in its folder right now?
   var EXT = {}, LISTV = "";
-  var WEB_VERSION = "3.7.5", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
+  var WEB_VERSION = "3.8.0", WEB_LATEST = "";   // raise WEB_VERSION (and "webLatest" in suite.json) with every web change
   function probeExtensions(list) {
     var ids = []; (list || []).forEach(function (a) { if (a && a.kind === "extension" && isStr(a.extId, 40) && /^[a-p]{32}$/.test(a.extId)) ids.push(a.extId); });
     return Promise.all(ids.map(function (id) {
@@ -277,14 +277,24 @@
   var offer = null, btn = document.getElementById("install");
   // Already running as the installed app: never show the Install button.
   var installed = (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: window-controls-overlay)").matches)) || navigator.standalone === true;
-  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); offer = e; if (btn && !installed) btn.hidden = false; });
+  function changed() { try { window.dispatchEvent(new Event("cms-install-change")); } catch (x) {} }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); offer = e; if (btn && !installed) btn.hidden = false; changed(); });
+  // for the "Use the launcher like an app" card
+  window.cmsInstall = {
+    state: function () { return { installed: installed, canPrompt: !!offer, safari: SAFARI, mobile: MOBILE }; },
+    prompt: function () {
+      if (!offer) return Promise.resolve("unavailable");
+      var o = offer; offer = null; if (btn) btn.hidden = true; o.prompt();
+      return (o.userChoice || Promise.resolve({ outcome: "unknown" })).then(function (c) { if (c && c.outcome === "accepted") installed = true; changed(); return c && c.outcome; });
+    }
+  };
   // Safari has no install prompt: show the button with the steps instead (Firefox can't install sites, so it stays hidden there)
   if (btn && !installed && SAFARI) btn.hidden = false;
   function tell(t) { var el = document.getElementById("toast"); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(tell.t); tell.t = setTimeout(function () { el.hidden = true; }, 9000); }
   if (btn) btn.addEventListener("click", function () {
-    if (offer) { offer.prompt(); offer = null; btn.hidden = true; return; }
+    if (offer) { window.cmsInstall.prompt(); return; }
     if (SAFARI) tell(MOBILE ? "To install: tap the Share button, then Add to Home Screen." : "To install: in the Safari menu bar choose File, then Add to Dock.");
   });
-  window.addEventListener("appinstalled", function () { if (btn) btn.hidden = true; });
+  window.addEventListener("appinstalled", function () { installed = true; if (btn) btn.hidden = true; changed(); });
   if (!INLINE && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 })();
