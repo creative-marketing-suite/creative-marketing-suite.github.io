@@ -1,7 +1,12 @@
-/* Invite teammates. Preview only for now (?invite-preview): dummy names, nothing is sent. */
+/* Invite teammates: pick a person, click Send, they get the launcher link on Slack from you.
+   The list is everyone in Slack #general (kept in the usage sheet). Sending switches on by itself once
+   the Slack workflow link is saved in the backend; until then the button only shows with ?invite-preview
+   and nothing is ever sent. */
 (function () {
-  if (!/[?&]invite-preview\b/.test(location.search)) return;
-  window.cmsInvite = true;   // the install walkthrough shows its Invite step
+  var API = "https://script.google.com/macros/s/AKfycbyp4QaHrvebxdwWMLOX2YAUxtACn4CsLv0ZR2kFGsK1t5bKlqk3W1fV3VxTfR-Wq4_Vcg/exec";
+  var PREVIEW = /[?&]invite-preview\b/.test(location.search);
+  var ON = false; try { ON = localStorage.getItem("cms-invite-on") === "1"; } catch (x) {}
+  if (PREVIEW || ON) window.cmsInvite = true;   // the install walkthrough shows its Invite step
   var CSS = `.inv-btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:12px;border:1px solid rgba(var(--neon-rgb),.55);background:rgba(var(--neon-rgb),.1);color:var(--text);font:600 14.5px var(--font-body);order:8}
 .inv-btn svg{width:17px;height:17px;fill:none;stroke:var(--neon);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .iw{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(6,9,15,.72);backdrop-filter:blur(8px)}
@@ -21,54 +26,85 @@
 .row .s.use{background:transparent;color:var(--muted);box-shadow:none;border:1px solid var(--edge);font-weight:600}
 .iv .ft{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--muted);font-size:12.5px}
 .iv .ft i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#46d38a;margin-right:6px;box-shadow:0 0 8px #46d38a}
-.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:31;padding:12px 18px;border-radius:12px;background:#16202e;border:1px solid rgba(var(--neon-rgb),.5);color:var(--text);font:600 14.5px var(--font-body);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.inv-toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:31;padding:12px 18px;border-radius:12px;background:#16202e;border:1px solid rgba(var(--neon-rgb),.5);color:var(--text);font:600 14.5px var(--font-body);box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .iw{display:none}.iw.on{display:grid}.iv .x{float:right;width:34px;height:34px;border-radius:50%;border:1px solid var(--edge);background:transparent;color:var(--text);font-size:18px;cursor:pointer}
 .iv .sr input{flex:1;border:0;outline:0;background:transparent;color:var(--text);font:inherit}
 .iv .tabs span{cursor:pointer}.iv .list{max-height:330px;overflow:auto}.row .s{cursor:pointer}.row .s:disabled{cursor:default}
 .iv .note{margin-top:10px;font-size:12px;color:#ffc457}.iv .empty{padding:24px;text-align:center;color:var(--muted)}
-.toast{opacity:0;transition:opacity .25s;pointer-events:none}.toast.on{opacity:1}`;
-  var PEOPLE = [
-    ["Riya Menon", "Video Editor - Regional", "new"], ["Kabir Arora", "Performance Marketing", "new"],
-    ["Meera Iyer", "Copywriter - Tamil", "new"], ["Arjun Desai", "Motion Designer", ""],
+.inv-toast{opacity:0;transition:opacity .25s;pointer-events:none}.inv-toast.on{opacity:1}`;
+  var SAMPLE = [
+    ["Riya Menon", "Video Editor - Regional", "w"], ["Kabir Arora", "Performance Marketing", "w"],
+    ["Meera Iyer", "Copywriter - Tamil", "w"], ["Arjun Desai", "Motion Designer", ""],
     ["Sana Qureshi", "Growth Marketing", ""], ["Dev Malhotra", "Creative Strategist", ""],
-    ["Neha Kulkarni", "Social Media Lead", "use"], ["Rohan Pillai", "Content Producer", ""],
-    ["Tara Bose", "Brand Designer", "use"], ["Vikram Rao", "Ads Operations", ""],
-    ["Ishita Jain", "UGC Creator Manager", ""], ["Aman Verma", "Video Editor - Hindi", "use"]
-  ];
+    ["Neha Kulkarni", "Social Media Lead", "u"], ["Rohan Pillai", "Content Producer", ""],
+    ["Tara Bose", "Brand Designer", "u"], ["Vikram Rao", "Ads Operations", ""]
+  ].map(function (p, k) { return { i: "S" + k, n: p[0], t: p[1], u: p[2] === "u" ? 1 : 0, w: p[2] === "w" ? 1 : 0, s: 0 }; });
   var GR = ["#74f2df,#8492ff", "#ffc457,#ff7a7a", "#8492ff,#c77dff", "#46d38a,#74f2df", "#ff9ec7,#ffc457"];
-  var sent = {}, tab = "not", q = "";
+  var MAX = 60;
+  var people = [], enabled = false, sample = false, left = 40, busy = {}, tab = "not", q = "";
+  function me() { try { return JSON.parse(localStorage.getItem("cms-account")) || null; } catch (x) { return null; } }
+  function call(body) { return fetch(API, { method: "POST", body: JSON.stringify(body), redirect: "follow" }).then(function (r) { return r.json(); }); }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
   function start() {
-    var me = document.getElementById("me"); if (!me) return setTimeout(start, 300);
+    var meEl = document.getElementById("me"); if (!meEl) return setTimeout(start, 300);
+    var acc = me();
+    if (!acc || !acc.session) { if (PREVIEW) { people = SAMPLE; sample = true; build(); } else return setTimeout(start, 1500); return; }
+    call({ type: "people", email: acc.email, session: acc.session }).then(function (r) {
+      if (!r || !r.ok) throw 0;
+      enabled = !!r.enabled; people = r.people || []; left = r.left == null ? 40 : r.left;
+      try { localStorage.setItem("cms-invite-on", enabled ? "1" : "0"); } catch (x) {}
+      if (enabled) window.cmsInvite = true;
+      if (enabled || PREVIEW) build();
+    }).catch(function () { if (PREVIEW) { people = SAMPLE; sample = true; build(); } });
+  }
+  function build() {
+    if (document.querySelector(".inv-btn")) return;
+    var meEl = document.getElementById("me");
     var st = el("style"); st.textContent = CSS; document.head.appendChild(st);
     var b = el("button", "inv-btn", '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M18 8v6M15 11h6"/></svg>Invite');
-    b.type = "button"; me.parentNode.insertBefore(b, me);
-    var w = el("div", "iw"), toast = el("div", "toast"); document.body.appendChild(w); document.body.appendChild(toast);
-    w.innerHTML = '<div class="iv"><button class="x" type="button" aria-label="Close">×</button><h3>Invite teammates</h3>' +
-      '<p class="sub">Click <b>Send</b> and they get the launcher link on Slack, from you. No typing.</p>' +
-      '<div class="sr"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input placeholder="Search ' + PEOPLE.length + ' people"></div>' +
+    b.type = "button"; meEl.parentNode.insertBefore(b, meEl);
+    var w = el("div", "iw"), toast = el("div", "inv-toast"); document.body.appendChild(w); document.body.appendChild(toast);
+    w.innerHTML = '<div class="iv" role="dialog" aria-label="Invite teammates"><button class="x" type="button" aria-label="Close">×</button><h3>Invite teammates</h3>' +
+      '<p class="sub">Type a name, click <b>Send</b>. They get the launcher link on Slack, from you.</p>' +
+      '<div class="sr"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input placeholder="Search ' + people.length + ' people"></div>' +
       '<div class="tabs"></div><div class="list"></div>' +
-      '<div class="ft"><span><i></i>Synced with Slack #general</span><span class="cnt"></span></div>' +
-      '<div class="note">Preview with sample names. Nothing is sent.</div></div>';
+      '<div class="ft"><span><i></i>' + (sample ? "Sample names" : "Synced with Slack #general") + '</span><span class="cnt"></span></div>' +
+      (enabled ? "" : '<div class="note">' + (sample ? "Preview with sample names. Nothing is sent." : "Preview: Slack isn't connected yet, so nothing is sent.") + "</div>") + "</div>";
     var list = w.querySelector(".list"), tabs = w.querySelector(".tabs"), inp = w.querySelector("input"), cnt = w.querySelector(".cnt");
-    function vis(p) { return tab === "all" || (tab === "new" ? p[2] === "new" : p[2] !== "use"); }
+    function inTab(p) { return tab === "all" || (tab === "new" ? p.w : !p.u); }
     function draw() {
-      var n = function (f) { return PEOPLE.filter(f).length; };
-      tabs.innerHTML = [["not", "Not using yet · " + n(function (p) { return p[2] !== "use"; })], ["new", "New joiners · " + n(function (p) { return p[2] === "new"; })], ["all", "Everyone · " + PEOPLE.length]]
+      var n = function (f) { return people.filter(f).length; };
+      tabs.innerHTML = [["not", "Not using yet · " + n(function (p) { return !p.u; })], ["new", "New joiners · " + n(function (p) { return p.w; })], ["all", "Everyone · " + people.length]]
         .map(function (t) { return '<span data-t="' + t[0] + '" class="' + (t[0] === tab ? "on" : "") + '">' + t[1] + "</span>"; }).join("");
-      var rows = PEOPLE.map(function (p, i) { return [p, i]; }).filter(function (x) { return vis(x[0]) && x[0][0].toLowerCase().indexOf(q) > -1; });
-      list.innerHTML = rows.length ? rows.map(function (x) {
-        var p = x[0], i = x[1], ini = p[0].split(" ").map(function (s) { return s[0]; }).join("").slice(0, 2);
-        var btn = p[2] === "use" ? '<button class="s use" disabled>Using it</button>' : sent[i] ? '<button class="s done" disabled>Sent ✓</button>' : '<button class="s" data-i="' + i + '">Send</button>';
-        return '<div class="row"><span class="av" style="background:linear-gradient(140deg,' + GR[i % 5] + ')">' + ini + '</span><div class="nm"><b>' + p[0] + (p[2] === "new" ? '<span class="tg">NEW JOINER</span>' : "") + "</b><small>" + p[1] + "</small></div>" + btn + "</div>";
-      }).join("") : '<div class="empty">No one matches that name.</div>';
-      var k = Object.keys(sent).length; cnt.textContent = k ? "You invited " + k + " today" : "";
+      var rows = people.filter(function (p) { return inTab(p) && (!q || p.n.toLowerCase().indexOf(q) > -1 || p.t.toLowerCase().indexOf(q) > -1); });
+      var more = rows.length - MAX;
+      list.innerHTML = rows.length ? rows.slice(0, MAX).map(function (p) {
+        var k = people.indexOf(p), ini = p.n.split(/\s+/).map(function (s) { return s.charAt(0); }).join("").slice(0, 2).toUpperCase();
+        var btn = p.u ? '<button class="s use" disabled>Using it</button>' : p.s ? '<button class="s done" disabled>Sent ✓</button>' :
+          busy[p.i] ? '<button class="s" disabled>Sending…</button>' : '<button class="s" data-k="' + k + '">Send</button>';
+        return '<div class="row"><span class="av" style="background:linear-gradient(140deg,' + GR[k % 5] + ')">' + esc(ini) + '</span><div class="nm"><b>' + esc(p.n) +
+          (p.w ? '<span class="tg">NEW JOINER</span>' : "") + "</b><small>" + esc(p.t || " ") + "</small></div>" + btn + "</div>";
+      }).join("") + (more > 0 ? '<div class="empty">' + more + " more. Type a name to find them.</div>" : "") : '<div class="empty">No one matches that name.</div>';
+      var k = people.filter(function (p) { return p.s; }).length;
+      cnt.textContent = enabled ? (k ? "You invited " + k + " · " : "") + left + " left today" : "";
     }
     var tt;
-    list.addEventListener("click", function (e) { var s = e.target.closest(".s[data-i]"); if (!s) return; var i = +s.dataset.i; sent[i] = 1; draw();
-      toast.textContent = "✓ Sent to " + PEOPLE[i][0].split(" ")[0] + " on Slack (preview)"; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove("on"); }, 2200); });
+    function say(t) { toast.textContent = t; toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove("on"); }, 2600); }
+    list.addEventListener("click", function (e) {
+      var s = e.target.closest(".s[data-k]"); if (!s) return; var p = people[+s.dataset.k], first = p.n.split(" ")[0];
+      if (!enabled) { if (sample) { p.s = 1; draw(); } say(sample ? "✓ Sent to " + first + " (preview)" : "Preview: nothing sent. Goes live once Slack is connected."); return; }
+      var acc = me(); if (!acc) return say("Please sign in again.");
+      busy[p.i] = 1; draw();
+      call({ type: "invite", email: acc.email, session: acc.session, to: p.i }).then(function (r) {
+        delete busy[p.i];
+        if (r && r.ok) { p.s = 1; if (!r.already) left = Math.max(0, left - 1); say(r.already ? "You already invited " + first : "✓ Sent to " + first + " on Slack"); }
+        else say(r && r.error === "limit" ? "That's today's limit. Try again tomorrow." : r && r.error === "signin" ? "Please sign in again." : "Couldn't send to " + first + ". Try again.");
+        draw();
+      }).catch(function () { delete busy[p.i]; draw(); say("Couldn't send. Check your internet and try again."); });
+    });
     tabs.addEventListener("click", function (e) { var t = e.target.closest("[data-t]"); if (t) { tab = t.dataset.t; draw(); } });
-    inp.addEventListener("input", function () { q = inp.value.trim().toLowerCase(); draw(); });
+    inp.addEventListener("input", function () { q = inp.value.trim().toLowerCase(); if (q && tab !== "all") tab = "all"; draw(); });
     function close() { w.classList.remove("on"); }
     b.addEventListener("click", function () { draw(); w.classList.add("on"); setTimeout(function () { inp.focus(); }, 50); });
     w.querySelector(".x").addEventListener("click", close);
