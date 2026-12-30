@@ -54,7 +54,7 @@
   .dock>i{width:58px;height:58px;border-radius:14px;display:block}
   .dock .me2{background:rgba(255,255,255,.1);border:1px solid rgba(116,242,223,.7);display:grid;place-items:center;box-shadow:0 0 30px rgba(116,242,223,.55);transform:translateY(-10px) scale(1.12)}
   .dock .me2 .logo{width:38px;height:38px;gap:4px;padding:7px;border-radius:10px}
-  .lbl{position:absolute;left:50%;bottom:226px;transform:translateX(-50%);padding:6px 12px;border-radius:8px;background:#1d2533;font-size:13px;border:1px solid var(--edge)}
+  .lbl{transition:opacity .2s;position:absolute;left:50%;bottom:226px;transform:translateX(-50%);padding:6px 12px;border-radius:8px;background:#1d2533;font-size:13px;border:1px solid var(--edge)}
   .appwin{position:absolute;left:150px;top:60px;width:980px;height:540px;border-radius:14px;overflow:hidden;border:1px solid rgba(116,242,223,.45);background:#0c111b;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 50px rgba(116,242,223,.15)}
   .appwin .tb{height:34px;background:#121826;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:12.5px;color:#c9d3e2}
 
@@ -69,6 +69,15 @@
   .appwin{transform:scale(.92);opacity:0;transition:all .55s cubic-bezier(.2,.9,.3,1.1)}.appwin.on{transform:none;opacity:1}
   .again{position:absolute;right:28px;top:24px;height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(116,242,223,.6);background:rgba(116,242,223,.12);color:#eef3fa;font:600 15px Inter;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s}
   .again.on{opacity:1;pointer-events:auto}
+  .dm{position:absolute;left:470px;bottom:212px;width:300px;padding:6px;border-radius:12px;background:rgba(40,46,58,.96);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 50px rgba(0,0,0,.6);font-size:15px;color:#e8edf5;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
+  .dm.on{opacity:1;transform:none}
+  .dm div{height:34px;display:flex;align-items:center;padding:0 12px 0 30px;border-radius:7px;position:relative}
+  .dm div.ck::before{content:"✓";position:absolute;left:10px}
+  .dm div.sub::after{content:"›";position:absolute;right:12px;font-size:20px;line-height:1}
+  .dm hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:5px 8px}
+  .dm div.hi{background:rgba(255,255,255,.12)}
+  .dm div.go{background:#74f2df;color:#07131a;font-weight:600}
+  .dm.s2{left:778px;bottom:256px;width:210px}
   .bar5{position:absolute;left:0;bottom:0;height:4px;background:#74f2df;box-shadow:0 0 12px #74f2df;width:0}
 </style></head><body>
 <div id="stage"><div id="frames"></div><button class="again" id="again" type="button">Watch again</button><div class="bar5" id="prog"></div></div>
@@ -84,8 +93,8 @@ const browser=(inner)=>`<div class="win"><div class="chrome"><span class="dots">
 const bigLogo=logo.replace('class="logo"','class="logo" style="width:40px;height:40px;gap:4px;padding:7px;border-radius:10px"');
 const F=[
  browser(appUI(true))+`<div class="dlg">​<h5>Install app?</h5><div class="row">${bigLogo}<div>Creative Marketing Suite<small>creative-marketing-suite.github.io</small></div></div><div class="bt"><span>Cancel</span><span class="p">Install</span></div></div><div class="cur" id="c1" style="left:700px;top:420px"></div><div class="cap" id="cap1"><b>1</b> · Click <b>Install now</b> on the launcher</div>`,
- `<div class="dock"><i style="background:#2f6fd6"></i><i style="background:#e0a33a"></i><i class="me2 pre">${logo}</i><i style="background:#35a36b"></i><i style="background:#c0455f"></i></div><div class="lbl">Creative Marketing Suite</div><div class="cur" id="c3" style="left:820px;top:520px"></div><div class="cap"><b>3</b> · It lives in your <b>Dock</b> or <b>taskbar</b></div>`,
- `<div class="appwin"><div class="tb">${logo} Creative Marketing Suite</div>${appUI(false)}</div><div class="cur" id="c4" style="left:640px;top:600px"></div><div class="cap" id="cap4"><b>4</b> · One click opens <b>every tool</b>, already signed in</div>`,
+ `<div class="dock"><i style="background:#2f6fd6"></i><i style="background:#e0a33a"></i><i class="me2 pre">${logo}</i><i style="background:#35a36b"></i><i style="background:#c0455f"></i></div><div class="lbl" id="lbl">Creative Marketing Suite</div><div class="dm" id="dm1"><div class="ck">Creative Marketing Suite</div><hr><div class="sub" id="dmo">Options</div><hr><div>Show All Windows</div><div>Hide</div><div>Quit</div></div><div class="dm s2" id="dm2"><div id="dmk">Keep in Dock</div><div>Open at Login</div><div>Show in Finder</div></div><div class="cur" id="c3" style="left:820px;top:520px"></div><div class="cap" id="cap3"><b>3</b> · It lands in your <b>Dock</b> or <b>taskbar</b></div>`,
+ `<div class="appwin"><div class="tb">${logo} Creative Marketing Suite</div>${appUI(false)}</div><div class="cur" id="c4" style="left:640px;top:600px"></div><div class="cap" id="cap4"><b>5</b> · One click opens <b>every tool</b>, already signed in</div>`,
 ];
 document.getElementById('frames').innerHTML=F.map(h=>`<div class="f">${h}</div>`).join('');
 const fr=[...document.querySelectorAll('.f')], $=s=>document.querySelector(s);
@@ -97,19 +106,28 @@ let run=0; const INVITE=/[?&]invite=1/.test(location.search);   // the Invite st
 if(!INVITE) document.querySelectorAll('.invb').forEach(x=>x.style.visibility='hidden');
 async function play(){
   const me=++run; $('#again').classList.remove('on');
-  const P=$('#prog'); P.style.transition='none'; P.style.width='0'; P.offsetWidth; P.style.transition=`width ${INVITE?15:12.6}s linear`; P.style.width='100%';
+  const P=$('#prog'); P.style.transition='none'; P.style.width='0'; P.offsetWidth; P.style.transition=`width ${INVITE?20.2:17.8}s linear`; P.style.width='100%';
   const c1=$('#c1'), dlg=$('.dlg'), cap1=$('#cap1'), me2=$('.me2'), c3=$('#c3'), app=$('.appwin'), c4=$('#c4'), cap4=$('#cap4'), inv=$('.appwin .invb');
   c1.style.left='700px'; c1.style.top='420px'; dlg.classList.remove('on'); cap1.innerHTML='<b>1</b> · Click <b>Install now</b> on the launcher';
-  me2.classList.add('pre'); app.classList.remove('on'); inv.classList.remove('hl'); cap4.innerHTML='<b>4</b> · One click opens <b>every tool</b>, already signed in';
+  const dm1=$('#dm1'), dm2=$('#dm2'), dmo=$('#dmo'), dmk=$('#dmk'), lbl=$('#lbl'), cap3=$('#cap3');
+  dm1.classList.remove('on'); dm2.classList.remove('on'); dmo.classList.remove('hi'); dmk.className=''; lbl.style.opacity=1; c3.style.left='820px'; c3.style.top='520px';
+  cap3.innerHTML='<b>3</b> · It lands in your <b>Dock</b> or <b>taskbar</b>';
+  me2.classList.add('pre'); app.classList.remove('on'); inv.classList.remove('hl'); cap4.innerHTML='<b>5</b> · One click opens <b>every tool</b>, already signed in';
   show(0); await wait(700); if(me!==run) return;
   c1.style.left='1062px'; c1.style.top='224px'; await wait(1100); await press(c1); await wait(500); if(me!==run) return;
   dlg.classList.add('on'); cap1.innerHTML='<b>2</b> · Confirm <b>Install</b>'; await wait(700);
   c1.style.left='1066px'; c1.style.top='238px'; await wait(1000); await press(c1); await wait(600); if(me!==run) return;
   show(1); await wait(500); me2.classList.remove('pre'); await wait(900);
-  c3.style.left='640px'; c3.style.top='560px'; await wait(1000); await press(c3); await wait(400); if(me!==run) return;
+  c3.style.left='640px'; c3.style.top='556px'; await wait(1000); if(me!==run) return;
+  cap3.innerHTML='<b>4</b> · Right-click it → <b>Options</b> → <b>Keep in Dock</b><small style="display:block;font-size:15px;color:#9aa7ba;margin-top:4px">On Windows: right-click → <b>Pin to taskbar</b></small>';
+  await press(c3); lbl.style.opacity=0; dm1.classList.add('on'); await wait(700);
+  c3.style.left='620px'; c3.style.top='379px'; await wait(900); dmo.classList.add('hi'); dm2.classList.add('on'); await wait(500); if(me!==run) return;
+  c3.style.left='870px'; c3.style.top='380px'; await wait(900); dmk.classList.add('go'); await wait(300); await press(c3); dmk.classList.add('ck'); await wait(700); if(me!==run) return;
+  dm1.classList.remove('on'); dm2.classList.remove('on'); lbl.style.opacity=1; cap3.innerHTML='Now it <b>stays</b> in your Dock, even after you close it'; await wait(1300);
+  c3.style.left='640px'; c3.style.top='560px'; await wait(900); await press(c3); await wait(400); if(me!==run) return;
   show(2); await wait(100); app.classList.add('on'); await wait(2200); if(me!==run) return;
   if(!INVITE){ await wait(600); $('#again').classList.add('on'); return; }
-  c4.style.left='978px'; c4.style.top='126px'; cap4.innerHTML='<b>5</b> · <b>Invite</b> your team on Slack'; await wait(1000); inv.classList.add('hl'); await press(c4); await wait(2000);
+  c4.style.left='978px'; c4.style.top='126px'; cap4.innerHTML='<b>6</b> · <b>Invite</b> your team on Slack'; await wait(1000); inv.classList.add('hl'); await press(c4); await wait(2000);
   if(me!==run) return; $('#again').classList.add('on');
 }
 $('#again').addEventListener('click', play);
