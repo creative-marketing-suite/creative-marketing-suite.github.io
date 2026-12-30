@@ -11,8 +11,8 @@
     ".ic-card[hidden]{display:none!important}",
     ".ic-ic{flex:none;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:rgba(var(--neon-rgb),.14);border:1px solid rgba(var(--neon-rgb),.5)}",
     ".ic-ic svg{width:23px;height:23px;fill:none;stroke:var(--neon);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}",
-    ".ic-tx{min-width:0}.ic-tx b{display:block;font:700 16px var(--font-display)}.ic-tx span{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}",
-    ".ic-acts{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}",
+    ".ic-tx{flex:1;min-width:0}.ic-tx b{display:block;font:700 16px var(--font-display)}.ic-tx span{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}",
+    ".ic-acts{flex:none;margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:nowrap;justify-content:flex-end}",
     ".ic-btn{height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.05);color:var(--text);font:600 13.5px var(--font-body);cursor:pointer;white-space:nowrap}",
     ".ic-btn:hover{border-color:rgba(var(--neon-rgb),.6)}",
     ".ic-btn.go{background:var(--neon);color:#06231f;border-color:var(--neon);box-shadow:0 0 22px rgba(var(--neon-rgb),.45)}",
@@ -24,7 +24,7 @@
     ".ic-box iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#070a12}",
     ".ic-foot{display:flex;align-items:center;gap:10px;padding:14px 18px;border-top:1px solid var(--edge)}",
     ".ic-foot span{color:var(--muted);font-size:13.5px;margin-right:auto}",
-    "@media (max-width:760px){.ic-card{flex-wrap:wrap}.ic-acts{margin-left:0}}"
+    "@media (max-width:1000px){.ic-card{flex-wrap:wrap}.ic-acts{margin-left:auto;flex-wrap:wrap}}"
   ].join("");
   var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M12 7v6M9.5 10.5L12 13l2.5-2.5"/></svg>';
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
@@ -40,7 +40,7 @@
     steps = el("div", "ic-steps"); steps.hidden = true; tx.appendChild(steps); card.appendChild(tx);
     var acts = el("div", "ic-acts");
     var later = el("button", "ic-link", "Not now"); later.type = "button";
-    var watch = el("button", "ic-btn", "Watch how \u00b7 15 sec"); watch.type = "button";
+    var watch = el("button", "ic-btn", "Watch how \u00b7 20 sec"); watch.type = "button";
     var go = el("button", "ic-btn go", "Install now"); go.type = "button";
     acts.appendChild(later); acts.appendChild(watch); acts.appendChild(go); card.appendChild(acts);
     later.addEventListener("click", function () { if (!PREVIEW) { try { localStorage.setItem(SNOOZE, String(Date.now() + WEEK)); } catch (e) {} } card.hidden = true; });
@@ -65,7 +65,7 @@
     var w = el("div", "ic-wrap"); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "How to install the launcher");
     var box = el("div", "ic-box");
     var f = document.createElement("iframe"); f.src = "guides/install-demo.html" + (window.cmsInvite ? "?invite=1" : ""); f.title = "How to install the launcher"; box.appendChild(f);
-    var foot = el("div", "ic-foot"); foot.appendChild(el("span", "", "Takes 15 seconds, once."));
+    var foot = el("div", "ic-foot"); foot.appendChild(el("span", "", "Takes 20 seconds, once."));
     var close = el("button", "ic-btn", "Close"); close.type = "button";
     var go = el("button", "ic-btn go", "Install now"); go.type = "button";
     var s = window.cmsInstall && window.cmsInstall.state(); if (!PREVIEW && (!s || (!s.canPrompt && !s.safari) || s.installed)) go.hidden = true;
