@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to install the launcher</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--neon:#74f2df;--text:#eef3fa;--muted:#9aa6b8;--edge:rgba(255,255,255,.12)}
+  html,body{margin:0;background:#070a12;font-family:Inter,sans-serif;color:var(--text)}
+  .f{position:relative;width:1280px;height:720px;overflow:hidden;background:
+     radial-gradient(40% 50% at 15% 25%,rgba(116,242,223,.14),transparent 72%),radial-gradient(45% 55% at 88% 18%,rgba(132,146,255,.18),transparent 72%),#070a12}
+  .cap{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);padding:12px 24px;border-radius:14px;background:rgba(8,12,20,.92);border:1px solid rgba(116,242,223,.55);
+     font:600 24px "Bricolage Grotesque";white-space:nowrap;box-shadow:0 0 30px rgba(116,242,223,.2)}
+  .cap b{color:var(--neon)}
+  /* generic browser window */
+  .win{position:absolute;left:150px;top:60px;width:980px;height:540px;border-radius:14px;overflow:hidden;border:1px solid var(--edge);background:#0c111b;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+  .chrome{height:44px;background:#1a2130;display:flex;align-items:center;gap:10px;padding:0 14px}
+  .dots i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:#3a4354}
+  .url{flex:1;height:28px;border-radius:14px;background:#0f1520;display:flex;align-items:center;padding:0 14px;font-size:13px;color:#b7c2d3;gap:8px}
+  .url .ins{margin-left:auto;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#cfd8e6}
+  .url .ins.hl{background:rgba(116,242,223,.25);outline:2px solid var(--neon);color:var(--neon)}
+  .app{display:grid;grid-template-columns:170px 1fr;height:496px}
+  .side{background:rgba(255,255,255,.03);border-right:1px solid var(--edge);padding:16px 12px}
+  .logo{width:26px;height:26px;border-radius:8px;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:5px;box-sizing:border-box;background:rgba(255,255,255,.08);border:1px solid var(--edge)}
+  .logo i{border-radius:2px;background:#eef3fa}.logo i:nth-child(1),.logo i:nth-child(4){background:var(--neon)}
+  .nav{margin-top:18px;display:grid;gap:8px}.nav i{height:10px;border-radius:5px;background:rgba(255,255,255,.08)}
+  .main{padding:16px 18px}
+  .bar{display:flex;align-items:center;gap:10px}
+  .bar h4{margin:0 auto 0 0;font:700 17px "Bricolage Grotesque"}
+  .srch{width:200px;height:28px;border-radius:8px;border:1px solid var(--edge)}
+  .invb{height:28px;padding:0 11px;border-radius:8px;border:1px solid rgba(116,242,223,.55);background:rgba(116,242,223,.1);font-size:12px;font-weight:600;display:flex;align-items:center}
+  .invb.hl{box-shadow:0 0 0 3px rgba(116,242,223,.35),0 0 26px rgba(116,242,223,.5)}
+  .me{height:28px;width:92px;border-radius:8px;border:1px solid var(--edge)}
+  .card{border-radius:14px;padding:12px 14px;margin-top:14px;display:flex;align-items:center;gap:14px;border:1px solid rgba(116,242,223,.5);
+     background:linear-gradient(120deg,rgba(116,242,223,.14),rgba(132,146,255,.10)),#0f1520}
+  .card .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(116,242,223,.15);border:1px solid rgba(116,242,223,.5)}
+  .card .ic svg{width:22px;height:22px;fill:none;stroke:var(--neon);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .card b{font:700 15px "Bricolage Grotesque"}.card p{margin:2px 0 0;color:#b9c4d6;font-size:12.5px}
+  .card .acts{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .btn{height:32px;padding:0 14px;border-radius:999px;font:600 12.5px Inter;display:flex;align-items:center;border:1px solid var(--edge);white-space:nowrap}
+  .btn.go{background:var(--neon);color:#06231f;border-color:var(--neon);box-shadow:0 0 20px rgba(116,242,223,.45)}
+  .btn.ln{border:0;color:var(--muted);text-decoration:underline}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  .grid div{height:92px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.04)}
+  .cur{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(116,242,223,.3);border:2px solid var(--neon);box-shadow:0 0 14px rgba(116,242,223,.7)}
+  /* install dialog (generic) */
+  .dlg{position:absolute;right:170px;top:112px;width:380px;border-radius:12px;background:#222a38;border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 50px rgba(0,0,0,.6);padding:18px 20px}
+  .dlg h5{margin:0 0 12px;font:600 16px Inter}
+  .dlg .row{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .dlg .row small{display:block;color:var(--muted);font-size:12px}
+  .dlg .bt{display:flex;justify-content:flex-end;gap:8px}
+  .dlg .bt span{height:32px;padding:0 16px;border-radius:16px;display:flex;align-items:center;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.2)}
+  .dlg .bt .p{background:#8ab4f8;color:#0b1220;border-color:#8ab4f8}
+  /* dock */
+  .dock{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);display:flex;gap:14px;padding:12px 16px;border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px)}
+  .dock>i{width:58px;height:58px;border-radius:14px;display:block}
+  .dock .me2{background:rgba(255,255,255,.1);border:1px solid rgba(116,242,223,.7);display:grid;place-items:center;box-shadow:0 0 30px rgba(116,242,223,.55);transform:translateY(-10px) scale(1.12)}
+  .dock .me2 .logo{width:38px;height:38px;gap:4px;padding:7px;border-radius:10px}
+  .lbl{position:absolute;left:50%;bottom:226px;transform:translateX(-50%);padding:6px 12px;border-radius:8px;background:#1d2533;font-size:13px;border:1px solid var(--edge)}
+  .appwin{position:absolute;left:150px;top:60px;width:980px;height:540px;border-radius:14px;overflow:hidden;border:1px solid rgba(116,242,223,.45);background:#0c111b;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 50px rgba(116,242,223,.15)}
+  .appwin .tb{height:34px;background:#121826;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:12.5px;color:#c9d3e2}
+
+  html,body{height:100%;overflow:hidden}
+  #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center}
+  .f{position:absolute;inset:0;opacity:0;transition:opacity .45s ease}
+  .f.on{opacity:1}
+  .cur{transition:left .9s cubic-bezier(.45,0,.2,1),top .9s cubic-bezier(.45,0,.2,1),transform .15s}
+  .cur.press{transform:scale(.7)}
+  .dlg{transform:translateY(-10px);opacity:0;transition:all .35s ease}.dlg.on{transform:none;opacity:1}
+  .dock .me2{transition:transform .6s cubic-bezier(.3,1.6,.5,1)}.dock .me2.pre{transform:translateY(30px) scale(.6);opacity:0}
+  .appwin{transform:scale(.92);opacity:0;transition:all .55s cubic-bezier(.2,.9,.3,1.1)}.appwin.on{transform:none;opacity:1}
+  .again{position:absolute;right:28px;top:24px;height:40px;padding:0 18px;border-radius:999px;border:1px solid rgba(116,242,223,.6);background:rgba(116,242,223,.12);color:#eef3fa;font:600 15px Inter;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s}
+  .again.on{opacity:1;pointer-events:auto}
+  .bar5{position:absolute;left:0;bottom:0;height:4px;background:#74f2df;box-shadow:0 0 12px #74f2df;width:0}
+</style></head><body>
+<div id="stage"><div id="frames"></div><button class="again" id="again" type="button">Watch again</button><div class="bar5" id="prog"></div></div>
+<script>
+const logo='<span class="logo"><i></i><i></i><i></i><i></i></span>';
+const appUI=(card,invHl)=>`<div class="app"><div class="side">${logo}<div class="nav"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="main"><div class="bar"><h4>All apps</h4><span class="srch"></span><span class="invb ${invHl?'hl':''}">+ Invite</span><span class="me"></span></div>
+  ${card?`<div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M12 7v6M9.5 10.5L12 13l2.5-2.5"/></svg></span>
+    <div><b>Use the launcher like an app</b><p>Install once, then open it from your Dock or taskbar.</p></div>
+    <div class="acts"><span class="btn ln">Not now</span><span class="btn">Watch how · 15 sec</span><span class="btn go">Install now</span></div></div>`:''}
+  <div class="grid">${'<div></div>'.repeat(8)}</div></div></div>`;
+const browser=(inner)=>`<div class="win"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span><div class="url">creative-marketing-suite.github.io<span class="ins">⇩</span></div></div>${inner}</div>`;
+const bigLogo=logo.replace('class="logo"','class="logo" style="width:40px;height:40px;gap:4px;padding:7px;border-radius:10px"');
+const F=[
+ browser(appUI(true))+`<div class="dlg">​<h5>Install app?</h5><div class="row">${bigLogo}<div>Creative Marketing Suite<small>creative-marketing-suite.github.io</small></div></div><div class="bt"><span>Cancel</span><span class="p">Install</span></div></div><div class="cur" id="c1" style="left:700px;top:420px"></div><div class="cap" id="cap1"><b>1</b> · Click <b>Install now</b> on the launcher</div>`,
+ `<div class="dock"><i style="background:#2f6fd6"></i><i style="background:#e0a33a"></i><i class="me2 pre">${logo}</i><i style="background:#35a36b"></i><i style="background:#c0455f"></i></div><div class="lbl">Creative Marketing Suite</div><div class="cur" id="c3" style="left:820px;top:520px"></div><div class="cap"><b>3</b> · It lives in your <b>Dock</b> or <b>taskbar</b></div>`,
+ `<div class="appwin"><div class="tb">${logo} Creative Marketing Suite</div>${appUI(false)}</div><div class="cur" id="c4" style="left:640px;top:600px"></div><div class="cap" id="cap4"><b>4</b> · One click opens <b>every tool</b>, already signed in</div>`,
+];
+document.getElementById('frames').innerHTML=F.map(h=>`<div class="f">${h}</div>`).join('');
+const fr=[...document.querySelectorAll('.f')], $=s=>document.querySelector(s);
+function fit(){ const s=Math.min(innerWidth/1280, innerHeight/720); $('#stage').style.transform=`translate(-50%,-50%) scale(${s})`; } addEventListener('resize',fit); fit();
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const show=i=>fr.forEach((f,k)=>f.classList.toggle('on',k===i));
+const press=async c=>{ c.classList.add('press'); await wait(160); c.classList.remove('press'); };
+let run=0; const INVITE=/[?&]invite=1/.test(location.search);   // the Invite step shows once Invite is live
+if(!INVITE) document.querySelectorAll('.invb').forEach(x=>x.style.visibility='hidden');
+async function play(){
+  const me=++run; $('#again').classList.remove('on');
+  const P=$('#prog'); P.style.transition='none'; P.style.width='0'; P.offsetWidth; P.style.transition=`width ${INVITE?15:12.6}s linear`; P.style.width='100%';
+  const c1=$('#c1'), dlg=$('.dlg'), cap1=$('#cap1'), me2=$('.me2'), c3=$('#c3'), app=$('.appwin'), c4=$('#c4'), cap4=$('#cap4'), inv=$('.appwin .invb');
+  c1.style.left='700px'; c1.style.top='420px'; dlg.classList.remove('on'); cap1.innerHTML='<b>1</b> · Click <b>Install now</b> on the launcher';
+  me2.classList.add('pre'); app.classList.remove('on'); inv.classList.remove('hl'); cap4.innerHTML='<b>4</b> · One click opens <b>every tool</b>, already signed in';
+  show(0); await wait(700); if(me!==run) return;
+  c1.style.left='1062px'; c1.style.top='224px'; await wait(1100); await press(c1); await wait(500); if(me!==run) return;
+  dlg.classList.add('on'); cap1.innerHTML='<b>2</b> · Confirm <b>Install</b>'; await wait(700);
+  c1.style.left='1066px'; c1.style.top='238px'; await wait(1000); await press(c1); await wait(600); if(me!==run) return;
+  show(1); await wait(500); me2.classList.remove('pre'); await wait(900);
+  c3.style.left='640px'; c3.style.top='560px'; await wait(1000); await press(c3); await wait(400); if(me!==run) return;
+  show(2); await wait(100); app.classList.add('on'); await wait(2200); if(me!==run) return;
+  if(!INVITE){ await wait(600); $('#again').classList.add('on'); return; }
+  c4.style.left='978px'; c4.style.top='126px'; cap4.innerHTML='<b>5</b> · <b>Invite</b> your team on Slack'; await wait(1000); inv.classList.add('hl'); await press(c4); await wait(2000);
+  if(me!==run) return; $('#again').classList.add('on');
+}
+$('#again').addEventListener('click', play);
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(()=>setTimeout(play,300));
+</script></body></html>
