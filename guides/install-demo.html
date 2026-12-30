@@ -78,6 +78,16 @@
   .dm div.hi{background:rgba(255,255,255,.12)}
   .dm div.go{background:#74f2df;color:#07131a;font-weight:600}
   .dm.s2{left:778px;bottom:256px;width:210px}
+  .ip{position:absolute;left:390px;top:150px;width:500px;padding:18px;border-radius:16px;background:#121a27;border:1px solid rgba(116,242,223,.5);box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 40px rgba(116,242,223,.18);opacity:0;transform:translateY(10px) scale(.97);transition:all .35s ease}
+  .ip.on{opacity:1;transform:none}
+  .ip h5{margin:0 0 3px;font:700 19px Inter}.ip p{margin:0 0 12px;color:var(--muted);font-size:13px}
+  .ip .r{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+  .ip .r i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 12px Inter;font-style:normal;color:#071a17}
+  .ip .r div{flex:1}.ip .r b{font-size:14.5px;display:block}.ip .r small{color:var(--muted);font-size:12px}
+  .ip .r em{font-style:normal;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(255,196,87,.15);color:#ffc457;margin-left:6px;vertical-align:2px}
+  .ip .r span{height:32px;min-width:84px;border-radius:999px;display:grid;place-items:center;font-size:13px;font-weight:700;background:#74f2df;color:#06231f;transition:all .25s}
+  .ip .r span.done{background:transparent;color:#74f2df;border:1px solid rgba(116,242,223,.5)}
+  .tst{position:absolute;left:50%;top:560px;transform:translateX(-50%);padding:10px 16px;border-radius:12px;background:#16202e;border:1px solid rgba(116,242,223,.5);font-size:14px;font-weight:600;opacity:0;transition:opacity .25s}.tst.on{opacity:1}
   .bar5{position:absolute;left:0;bottom:0;height:4px;background:#74f2df;box-shadow:0 0 12px #74f2df;width:0}
 </style></head><body>
 <div id="stage"><div id="frames"></div><button class="again" id="again" type="button">Watch again</button><div class="bar5" id="prog"></div></div>
@@ -94,7 +104,7 @@ const bigLogo=logo.replace('class="logo"','class="logo" style="width:40px;height
 const F=[
  browser(appUI(true))+`<div class="dlg">​<h5>Install app?</h5><div class="row">${bigLogo}<div>Creative Marketing Suite<small>creative-marketing-suite.github.io</small></div></div><div class="bt"><span>Cancel</span><span class="p">Install</span></div></div><div class="cur" id="c1" style="left:700px;top:420px"></div><div class="cap" id="cap1"><b>1</b> · Click <b>Install now</b> on the launcher</div>`,
  `<div class="dock"><i style="background:#2f6fd6"></i><i style="background:#e0a33a"></i><i class="me2 pre">${logo}</i><i style="background:#35a36b"></i><i style="background:#c0455f"></i></div><div class="lbl" id="lbl">Creative Marketing Suite</div><div class="dm" id="dm1"><div class="ck">Creative Marketing Suite</div><hr><div class="sub" id="dmo">Options</div><hr><div>Show All Windows</div><div>Hide</div><div>Quit</div></div><div class="dm s2" id="dm2"><div id="dmk">Keep in Dock</div><div>Open at Login</div><div>Show in Finder</div></div><div class="cur" id="c3" style="left:820px;top:520px"></div><div class="cap" id="cap3"><b>3</b> · It lands in your <b>Dock</b> or <b>taskbar</b></div>`,
- `<div class="appwin"><div class="tb">${logo} Creative Marketing Suite</div>${appUI(false)}</div><div class="cur" id="c4" style="left:640px;top:600px"></div><div class="cap" id="cap4"><b>5</b> · One click opens <b>every tool</b>, already signed in</div>`,
+ `<div class="appwin"><div class="tb">${logo} Creative Marketing Suite</div>${appUI(false)}</div><div class="ip" id="ip"><h5>Invite teammates</h5><p>Click Send. They get the link on Slack, from you.</p><div class="r"><i style="background:linear-gradient(140deg,#74f2df,#8492ff)">RM</i><div><b>Riya Menon<em>NEW JOINER</em></b><small>Video Editor - Regional</small></div><span id="ips">Send</span></div><div class="r"><i style="background:linear-gradient(140deg,#ffc457,#ff7a7a)">KA</i><div><b>Kabir Arora</b><small>Performance Marketing</small></div><span>Send</span></div><div class="r"><i style="background:linear-gradient(140deg,#8492ff,#c77dff)">MI</i><div><b>Meera Iyer</b><small>Copywriter - Tamil</small></div><span>Send</span></div></div><div class="tst" id="tst">✓ Sent to Riya on Slack</div><div class="cur" id="c4" style="left:640px;top:600px"></div><div class="cap" id="cap4"><b>5</b> · One click opens <b>every tool</b>, already signed in</div>`,
 ];
 document.getElementById('frames').innerHTML=F.map(h=>`<div class="f">${h}</div>`).join('');
 const fr=[...document.querySelectorAll('.f')], $=s=>document.querySelector(s);
@@ -106,13 +116,13 @@ let run=0; const INVITE=/[?&]invite=1/.test(location.search);   // the Invite st
 if(!INVITE) document.querySelectorAll('.invb').forEach(x=>x.style.visibility='hidden');
 async function play(){
   const me=++run; $('#again').classList.remove('on');
-  const P=$('#prog'); P.style.transition='none'; P.style.width='0'; P.offsetWidth; P.style.transition=`width ${INVITE?20.2:17.8}s linear`; P.style.width='100%';
+  const P=$('#prog'); P.style.transition='none'; P.style.width='0'; P.offsetWidth; P.style.transition=`width ${INVITE?24.6:17.8}s linear`; P.style.width='100%';
   const c1=$('#c1'), dlg=$('.dlg'), cap1=$('#cap1'), me2=$('.me2'), c3=$('#c3'), app=$('.appwin'), c4=$('#c4'), cap4=$('#cap4'), inv=$('.appwin .invb');
   c1.style.left='700px'; c1.style.top='420px'; dlg.classList.remove('on'); cap1.innerHTML='<b>1</b> · Click <b>Install now</b> on the launcher';
   const dm1=$('#dm1'), dm2=$('#dm2'), dmo=$('#dmo'), dmk=$('#dmk'), lbl=$('#lbl'), cap3=$('#cap3');
   dm1.classList.remove('on'); dm2.classList.remove('on'); dmo.classList.remove('hi'); dmk.className=''; lbl.style.opacity=1; c3.style.left='820px'; c3.style.top='520px';
   cap3.innerHTML='<b>3</b> · It lands in your <b>Dock</b> or <b>taskbar</b>';
-  me2.classList.add('pre'); app.classList.remove('on'); inv.classList.remove('hl'); cap4.innerHTML='<b>5</b> · One click opens <b>every tool</b>, already signed in';
+  me2.classList.add('pre'); app.classList.remove('on'); inv.classList.remove('hl'); $('#ip').classList.remove('on'); $('#tst').classList.remove('on'); $('#ips').className=''; $('#ips').textContent='Send'; cap4.innerHTML='<b>5</b> · One click opens <b>every tool</b>, already signed in';
   show(0); await wait(700); if(me!==run) return;
   c1.style.left='1062px'; c1.style.top='224px'; await wait(1100); await press(c1); await wait(500); if(me!==run) return;
   dlg.classList.add('on'); cap1.innerHTML='<b>2</b> · Confirm <b>Install</b>'; await wait(700);
@@ -127,7 +137,10 @@ async function play(){
   c3.style.left='640px'; c3.style.top='560px'; await wait(900); await press(c3); await wait(400); if(me!==run) return;
   show(2); await wait(100); app.classList.add('on'); await wait(2200); if(me!==run) return;
   if(!INVITE){ await wait(600); $('#again').classList.add('on'); return; }
-  c4.style.left='978px'; c4.style.top='126px'; cap4.innerHTML='<b>6</b> · <b>Invite</b> your team on Slack'; await wait(1000); inv.classList.add('hl'); await press(c4); await wait(2000);
+  c4.style.left='978px'; c4.style.top='126px'; cap4.innerHTML='<b>6</b> · Bring your team: tap <b>Invite</b>'; await wait(1000); inv.classList.add('hl'); await press(c4); await wait(300); if(me!==run) return;
+  $('#ip').classList.add('on'); await wait(900); const r=$('#ips').getBoundingClientRect(), st=$('#stage').getBoundingClientRect(), k=st.width/1280;
+  c4.style.left=((r.left+r.width/2-st.left)/k)+'px'; c4.style.top=((r.top+r.height/2-st.top)/k)+'px'; cap4.innerHTML='<b>6</b> · One click on <b>Send</b>: they get it on Slack, from you'; await wait(1000); if(me!==run) return;
+  await press(c4); $('#ips').className='done'; $('#ips').textContent='Sent ✓'; $('#tst').classList.add('on'); await wait(2200);
   if(me!==run) return; $('#again').classList.add('on');
 }
 $('#again').addEventListener('click', play);
