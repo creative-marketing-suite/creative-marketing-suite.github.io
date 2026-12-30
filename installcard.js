@@ -3,6 +3,8 @@
 // Watch how plays a 15-second walkthrough. Not now hides the card for a week. Once installed it never shows again.
 (function () {
   var SNOOZE = "cms-install-snooze", WEEK = 7 * 24 * 3600 * 1000;
+  // ?install-preview shows the card even where the app is installed, for checking how it looks
+  var PREVIEW = /[?&]install-preview\b/.test(location.search);
   var css = [
     ".ic-card{display:flex;align-items:center;gap:16px;margin:0 0 18px;padding:14px 18px;border-radius:16px;border:1px solid rgba(var(--neon-rgb),.5);",
     "background:linear-gradient(120deg,rgba(var(--neon-rgb),.13),rgba(132,146,255,.10)),rgba(12,17,27,.6);box-shadow:0 0 30px rgba(var(--neon-rgb),.10)}",
@@ -41,7 +43,7 @@
     var watch = el("button", "ic-btn", "Watch how \u00b7 15 sec"); watch.type = "button";
     var go = el("button", "ic-btn go", "Install now"); go.type = "button";
     acts.appendChild(later); acts.appendChild(watch); acts.appendChild(go); card.appendChild(acts);
-    later.addEventListener("click", function () { try { localStorage.setItem(SNOOZE, String(Date.now() + WEEK)); } catch (e) {} card.hidden = true; });
+    later.addEventListener("click", function () { if (!PREVIEW) { try { localStorage.setItem(SNOOZE, String(Date.now() + WEEK)); } catch (e) {} } card.hidden = true; });
     watch.addEventListener("click", showVideo);
     go.addEventListener("click", install);
     var main = document.getElementById("main"); main.parentNode.insertBefore(card, main);
@@ -50,13 +52,14 @@
   }
   function update() {
     var s = window.cmsInstall ? window.cmsInstall.state() : null;
-    var show = s && !s.installed && !s.mobile && (s.canPrompt || s.safari) && !snoozed();
+    var show = PREVIEW || (s && !s.installed && !s.mobile && (s.canPrompt || s.safari) && !snoozed());
     card.hidden = !show;
   }
   function install() {
     var s = window.cmsInstall.state();
     if (s.canPrompt) { window.cmsInstall.prompt().then(update); return; }
-    if (s.safari) { steps.hidden = false; steps.textContent = "In Safari's menu bar choose File, then Add to Dock. That's it."; }
+    if (s.safari) { steps.hidden = false; steps.textContent = "In Safari's menu bar choose File, then Add to Dock. That's it."; return; }
+    if (PREVIEW) { steps.hidden = false; steps.textContent = "Preview: you already have the app, so nothing to install here. For everyone else this button opens the install box."; }
   }
   function showVideo() {
     var w = el("div", "ic-wrap"); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", "How to install the launcher");
@@ -65,7 +68,7 @@
     var foot = el("div", "ic-foot"); foot.appendChild(el("span", "", "Takes 15 seconds, once."));
     var close = el("button", "ic-btn", "Close"); close.type = "button";
     var go = el("button", "ic-btn go", "Install now"); go.type = "button";
-    var s = window.cmsInstall && window.cmsInstall.state(); if (!s || (!s.canPrompt && !s.safari) || s.installed) go.hidden = true;
+    var s = window.cmsInstall && window.cmsInstall.state(); if (!PREVIEW && (!s || (!s.canPrompt && !s.safari) || s.installed)) go.hidden = true;
     foot.appendChild(close); foot.appendChild(go); box.appendChild(foot); w.appendChild(box); document.body.appendChild(w);
     function done() { w.remove(); document.removeEventListener("keydown", key); }
     function key(e) { if (e.key === "Escape") done(); }
