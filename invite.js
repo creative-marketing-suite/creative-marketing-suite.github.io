@@ -16,7 +16,7 @@
 .iv .sr{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:12px;border:1px solid rgba(var(--neon-rgb),.6);background:#141b28;font-size:15px}
 .iv .sr svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2}
 .iv .sr .caret{width:1.5px;height:20px;background:var(--neon);margin-left:-8px}
-.iv .tabs{display:flex;gap:8px;margin:14px 0 8px}.iv .tabs span{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--edge);color:#c9d3e2}.iv .tabs span.on{border-color:rgba(var(--neon-rgb),.6);background:rgba(var(--neon-rgb),.12);color:var(--text)}
+.iv .tabs{display:flex;gap:8px;margin:14px 0 8px}.iv [hidden]{display:none!important}.iv .list{margin-top:12px}.iv .tabs span{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--edge);color:#c9d3e2}.iv .tabs span.on{border-color:rgba(var(--neon-rgb),.6);background:rgba(var(--neon-rgb),.12);color:var(--text)}
 .row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid rgba(255,255,255,.06)}
 .row .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--font-body);color:#071a17;flex:none}
 .row .nm{flex:1;min-width:0}.row .nm b{display:block;font-size:15px}.row .nm small{color:var(--muted);font-size:12.5px}
@@ -68,11 +68,9 @@
     w.innerHTML = '<div class="iv" role="dialog" aria-label="Invite teammates"><button class="x" type="button" aria-label="Close">×</button><h3>Invite teammates</h3>' +
       '<p class="sub">Type a name, click <b>Send</b>. They get the launcher link on Slack, from you.</p>' +
       '<div class="sr"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input placeholder="Search ' + people.length + ' people"></div>' +
-      '<div class="tabs"></div><div class="list"></div>' +
-      '<div class="ft"><span><i></i>' + (sample ? "Sample names" : "Synced with Slack #general") + '</span><span class="cnt"></span></div>' +
-      (enabled ? "" : '<div class="note">' + (sample ? "Preview with sample names. Nothing is sent." : "Preview: Slack isn't connected yet, so nothing is sent.") + "</div>") + "</div>";
+      '<div class="tabs" hidden></div><div class="list"></div><span class="cnt" hidden></span></div>';
     var list = w.querySelector(".list"), tabs = w.querySelector(".tabs"), inp = w.querySelector("input"), cnt = w.querySelector(".cnt");
-    function inTab(p) { return tab === "all" || (tab === "new" ? p.w : !p.u); }
+    function inTab(p) { return q ? true : !p.u; }   // list: people not using it yet; search: everyone
     function draw() {
       var n = function (f) { return people.filter(f).length; };
       tabs.innerHTML = [["not", "Not using yet · " + n(function (p) { return !p.u; })], ["new", "New joiners · " + n(function (p) { return p.w; })], ["all", "Everyone · " + people.length]]
