@@ -1,5 +1,5 @@
 {
-  "listVersion": "2026.12.16.2",
+  "listVersion": "2026.12.30.1",
   "ui": {
     "api": 3
   },
@@ -297,5 +297,5 @@
       "kind": "web"
     }
   ],
-  "webLatest": "3.7.5"
+  "webLatest": "3.8.0"
 }
