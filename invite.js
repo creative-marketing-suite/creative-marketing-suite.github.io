@@ -5,7 +5,7 @@
 (function () {
   var API = "https://script.google.com/macros/s/AKfycbyp4QaHrvebxdwWMLOX2YAUxtACn4CsLv0ZR2kFGsK1t5bKlqk3W1fV3VxTfR-Wq4_Vcg/exec";
   var PREVIEW = /[?&]invite-preview\b/.test(location.search);
-  var ON = false; try { ON = localStorage.getItem("cms-invite-on") === "1"; } catch (x) {}
+  var ON = true; try { ON = localStorage.getItem("cms-invite-on") !== "0"; } catch (x) {}   // on unless the backend last said off
   if (PREVIEW || ON) window.cmsInvite = true;   // the install walkthrough shows its Invite step
   var CSS = `.inv-btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:12px;border:1px solid rgba(var(--neon-rgb),.55);background:rgba(var(--neon-rgb),.1);color:var(--text);font:600 14.5px var(--font-body);order:8}
 .inv-btn svg{width:17px;height:17px;fill:none;stroke:var(--neon);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -41,7 +41,8 @@
   ].map(function (p, k) { return { i: "S" + k, n: p[0], t: p[1], u: p[2] === "u" ? 1 : 0, w: p[2] === "w" ? 1 : 0, s: 0 }; });
   var GR = ["#74f2df,#8492ff", "#ffc457,#ff7a7a", "#8492ff,#c77dff", "#46d38a,#74f2df", "#ff9ec7,#ffc457"];
   var MAX = 60;
-  var people = [], enabled = false, sample = false, left = 40, busy = {}, tab = "not", q = "";
+  var people = [], enabled = false, sample = false, left = 40, busy = {}, tab = "not", q = "", loading = false, refresh = null, btnEl = null;
+  var KEY = "cms-invite-people";   // last list, so the button and list show at once while the fresh list loads
   function me() { try { return JSON.parse(localStorage.getItem("cms-account")) || null; } catch (x) { return null; } }
   function call(body) { return fetch(API, { method: "POST", body: JSON.stringify(body), redirect: "follow" }).then(function (r) { return r.json(); }); }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -50,24 +51,29 @@
     var meEl = document.getElementById("me"); if (!meEl) return setTimeout(start, 300);
     var acc = me();
     if (!acc || !acc.session) { if (PREVIEW) { people = SAMPLE; sample = true; build(); } else return setTimeout(start, 1500); return; }
+    if (ON || PREVIEW) {   // show the button straight away; the list fills in when it arrives
+      try { var c = JSON.parse(localStorage.getItem(KEY) || "null"); if (c && c.e === acc.email && c.p) people = c.p; } catch (x) {}
+      enabled = ON; loading = true; build();
+    }
     call({ type: "people", email: acc.email, session: acc.session }).then(function (r) {
       if (!r || !r.ok) throw 0;
-      enabled = !!r.enabled; people = r.people || []; left = r.left == null ? 40 : r.left;
-      try { localStorage.setItem("cms-invite-on", enabled ? "1" : "0"); } catch (x) {}
+      enabled = !!r.enabled; people = r.people || []; left = r.left == null ? 40 : r.left; loading = false;
+      try { localStorage.setItem("cms-invite-on", enabled ? "1" : "0"); localStorage.setItem(KEY, JSON.stringify({ e: acc.email, p: people })); } catch (x) {}
       if (enabled) window.cmsInvite = true;
-      if (enabled || PREVIEW) build();
-    }).catch(function () { if (PREVIEW) { people = SAMPLE; sample = true; build(); } });
+      if (enabled || PREVIEW) { build(); if (btnEl) btnEl.hidden = false; if (refresh) refresh(); }
+      else if (btnEl) btnEl.hidden = true;   // Invite was switched off
+    }).catch(function () { loading = false; if (!people.length && PREVIEW) { people = SAMPLE; sample = true; } if (enabled || PREVIEW) { build(); if (refresh) refresh(); } });
   }
   function build() {
     if (document.querySelector(".inv-btn")) return;
     var meEl = document.getElementById("me");
     var st = el("style"); st.textContent = CSS; document.head.appendChild(st);
     var b = el("button", "inv-btn", '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M18 8v6M15 11h6"/></svg>Invite');
-    b.type = "button"; meEl.parentNode.insertBefore(b, meEl);
+    b.type = "button"; meEl.parentNode.insertBefore(b, meEl); btnEl = b;
     var w = el("div", "iw"), toast = el("div", "inv-toast"); document.body.appendChild(w); document.body.appendChild(toast);
     w.innerHTML = '<div class="iv" role="dialog" aria-label="Invite teammates"><button class="x" type="button" aria-label="Close">×</button><h3>Invite teammates</h3>' +
       '<p class="sub">Type a name, click <b>Send</b>. They get the launcher link on Slack, from you.</p>' +
-      '<div class="sr"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input placeholder="Search ' + people.length + ' people"></div>' +
+      '<div class="sr"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input placeholder="Search people"></div>' +
       '<div class="tabs" hidden></div><div class="list"></div><span class="cnt" hidden></span></div>';
     var list = w.querySelector(".list"), tabs = w.querySelector(".tabs"), inp = w.querySelector("input"), cnt = w.querySelector(".cnt");
     function inTab(p) { return q ? true : !p.u; }   // list: people not using it yet; search: everyone
@@ -83,7 +89,8 @@
           busy[p.i] ? '<button class="s" disabled>Sending…</button>' : '<button class="s" data-k="' + k + '">Send</button>';
         return '<div class="row"><span class="av" style="background:linear-gradient(140deg,' + GR[k % 5] + ')">' + esc(ini) + '</span><div class="nm"><b>' + esc(p.n) +
           (p.w ? '<span class="tg">NEW JOINER</span>' : "") + "</b><small>" + esc(p.t || " ") + "</small></div>" + btn + "</div>";
-      }).join("") + (more > 0 ? '<div class="empty">' + more + " more. Type a name to find them.</div>" : "") : '<div class="empty">No one matches that name.</div>';
+      }).join("") + (more > 0 ? '<div class="empty">' + more + " more. Type a name to find them.</div>" : "") : '<div class="empty">' + (loading && !people.length ? "Loading people…" : "No one matches that name.") + "</div>";
+      if (people.length) inp.placeholder = "Search " + people.length + " people";
       var k = people.filter(function (p) { return p.s; }).length;
       cnt.textContent = enabled ? (k ? "You invited " + k + " · " : "") + left + " left today" : "";
     }
@@ -103,6 +110,7 @@
     });
     tabs.addEventListener("click", function (e) { var t = e.target.closest("[data-t]"); if (t) { tab = t.dataset.t; draw(); } });
     inp.addEventListener("input", function () { q = inp.value.trim().toLowerCase(); if (q && tab !== "all") tab = "all"; draw(); });
+    refresh = function () { if (w.classList.contains("on")) draw(); };
     function close() { w.classList.remove("on"); }
     b.addEventListener("click", function () { draw(); w.classList.add("on"); setTimeout(function () { inp.focus(); }, 50); });
     w.querySelector(".x").addEventListener("click", close);
