@@ -48,7 +48,11 @@
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
   function start() {
-    var meEl = document.getElementById("me"); if (!meEl) return setTimeout(start, 300);
+    var meEl = document.getElementById("me");
+    if (!meEl) {   // add the button in the same moment the profile appears, so nothing jumps
+      var mo = new MutationObserver(function () { if (document.getElementById("me")) { mo.disconnect(); start(); } });
+      mo.observe(document.documentElement, { childList: true, subtree: true }); return;
+    }
     var acc = me();
     if (!acc || !acc.session) { if (PREVIEW) { people = SAMPLE; sample = true; build(); } else return setTimeout(start, 1500); return; }
     if (ON || PREVIEW) {   // show the button straight away; the list fills in when it arrives
